@@ -162,7 +162,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       if (pollTimer !== null) return;
       pollTimer = window.setInterval(() => {
         void fetchMissedEvents();
-      }, 4000);
+      }, 2500);
     };
 
     const stopFallbackPolling = () => {

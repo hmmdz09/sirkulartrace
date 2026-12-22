@@ -2,21 +2,35 @@
 
 from contextlib import asynccontextmanager
 import os
-from fastapi import FastAPI
+import threading
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 import app.database as db_module
 from app.ml.classifier import get_trained_pipeline
 from app.routers import batches, compliance, dashboard, dpp, events, iot, lab, matching
 from app.services.seed_service import seed_initial_simulation_data
 
+_INIT_LOCK = threading.Lock()
+_INITIALIZED = False
+
 
 def initialize_system(seed: bool = True) -> None:
-    """Ensure ML artifacts exist, SQLite tables are created, and initial East Java simulation data is seeded."""
+    """Ensure ML artifacts exist, DB tables are created, and initial East Java simulation data is seeded."""
+    global _INITIALIZED
     get_trained_pipeline()
     db_module.Base.metadata.create_all(bind=db_module.engine)
     if seed:
         with db_module.SessionLocal() as session:
             seed_initial_simulation_data(session)
+    _INITIALIZED = True
+
+
+def ensure_system_initialized() -> None:
+    if _INITIALIZED:
+        return
+    with _INIT_LOCK:
+        if not _INITIALIZED:
+            initialize_system(seed=True)
 
 
 @asynccontextmanager
@@ -60,6 +74,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def _cold_start_init_middleware(request: Request, call_next):
+    ensure_system_initialized()
+    return await call_next(request)
 
 app.include_router(dashboard.router)
 app.include_router(batches.router)

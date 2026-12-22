@@ -142,6 +142,11 @@ def generate_synthetic_waste_dataset(
 
     df = pd.DataFrame(rows)
     target = output_path or DATASET_CSV_PATH
-    target.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(target, index=False)
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(target, index=False)
+    except OSError:
+        # Read-only serverless bundle fallback (/tmp).
+        fallback = Path("/tmp") / target.name
+        df.to_csv(fallback, index=False)
     return df

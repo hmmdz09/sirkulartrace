@@ -148,5 +148,5 @@
     "logistic_regression_macro_f1": 0.9182,
     "random_forest_gain_over_logreg_pct": -2.22
   },
-  "evaluated_at": "2026-12-22T11:07:42.963889+00:00"
+  "evaluated_at": "2026-12-22T11:23:38.818018+00:00"
 }

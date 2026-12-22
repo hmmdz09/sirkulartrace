@@ -166,7 +166,10 @@ def train_and_evaluate_model(force_retrain: bool = False) -> dict[str, Any]:
     train RandomForestClassifier + baselines, persist artifacts, and return hold-out metrics.
     """
     global _CACHED_PIPELINE
-    ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
     df, quality_audit = _load_and_validate_dataset()
 
     X = df[ALL_FEATURES]
@@ -184,7 +187,10 @@ def train_and_evaluate_model(force_retrain: bool = False) -> dict[str, Any]:
     if force_retrain or not MODEL_ARTIFACT_PATH.exists():
         pipeline = _build_rf_pipeline()
         pipeline.fit(X_train, y_train)
-        joblib.dump(pipeline, MODEL_ARTIFACT_PATH)
+        try:
+            joblib.dump(pipeline, MODEL_ARTIFACT_PATH)
+        except OSError:
+            pass
         _CACHED_PIPELINE = pipeline
     else:
         pipeline = get_trained_pipeline()
@@ -271,7 +277,10 @@ def train_and_evaluate_model(force_retrain: bool = False) -> dict[str, Any]:
         "evaluated_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    EVAL_REPORT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    try:
+        EVAL_REPORT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    except OSError:
+        Path("/tmp/holdout_eval_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
 
@@ -279,9 +288,10 @@ def get_trained_pipeline() -> Pipeline:
     global _CACHED_PIPELINE
     if _CACHED_PIPELINE is not None:
         return _CACHED_PIPELINE
-    if not MODEL_ARTIFACT_PATH.exists():
+    if MODEL_ARTIFACT_PATH.exists():
+        _CACHED_PIPELINE = joblib.load(MODEL_ARTIFACT_PATH)
+    else:
         train_and_evaluate_model(force_retrain=True)
-    _CACHED_PIPELINE = joblib.load(MODEL_ARTIFACT_PATH)
     return _CACHED_PIPELINE
 
 

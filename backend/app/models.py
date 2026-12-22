@@ -260,3 +260,16 @@ class LabTestRun(Base):
     status = Column(Enum(LabRunStatus), nullable=False)
     summary_metrics_json = Column(Text, nullable=False)
     executed_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class SyncEvent(Base):
+    __tablename__ = "sync_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    event_type = Column(String(60), nullable=False, index=True)
+    source_pov = Column(String(40), nullable=False)
+    target_povs_json = Column(Text, nullable=False)
+    title = Column(String(200), nullable=False)
+    detail = Column(Text, nullable=False)
+    payload_json = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)

@@ -10,7 +10,7 @@ Base = declarative_base()
 
 
 def get_database_url() -> str:
-    env_url = os.environ.get("DATABASE_URL", "").strip()
+    env_url = (os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or "").strip()
     if env_url:
         if env_url.startswith("postgres://"):
             return "postgresql+psycopg://" + env_url[len("postgres://") :]
@@ -19,7 +19,14 @@ def get_database_url() -> str:
         return env_url
 
     custom_path = os.environ.get("SIRKULARTRACE_DB_PATH")
-    db_path = Path(custom_path) if custom_path else DEFAULT_DB_PATH
+    if custom_path:
+        db_path = Path(custom_path)
+    elif os.environ.get("VERCEL"):
+        # Vercel function root is read-only; /tmp is writable when no Postgres URL is configured.
+        db_path = Path("/tmp/sirkulartrace.db")
+    else:
+        db_path = DEFAULT_DB_PATH
+
     db_path.parent.mkdir(parents=True, exist_ok=True)
     return f"sqlite:///{db_path.as_posix()}"
 
@@ -30,6 +37,10 @@ def build_engine(db_url: str | None = None):
     engine_kwargs: dict = {"pool_pre_ping": True}
     if is_sqlite:
         engine_kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
+    else:
+        engine_kwargs["pool_size"] = 10
+        engine_kwargs["max_overflow"] = 20
+        engine_kwargs["pool_recycle"] = 300
 
     eng = create_engine(url, **engine_kwargs)
 

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import uuid
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.ml.symbiosis_matcher import evaluate_symbiosis_candidate
 from app.models import (
@@ -382,5 +383,10 @@ def seed_initial_simulation_data(db: Session) -> bool:
         ]
     )
 
-    db.commit()
-    return True
+    try:
+        db.commit()
+        return True
+    except IntegrityError:
+        # Concurrent serverless cold starts can race on initial seed; reuse winner's data.
+        db.rollback()
+        return False
