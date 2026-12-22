@@ -9,7 +9,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 EMERALD_DARK = colors.HexColor("#065F46")
 SLATE_DARK = colors.HexColor("#0F172A")
@@ -369,5 +369,320 @@ def generate_tkt_lab_dossier_pdf(lab_runs: list[dict[str, Any]], compiled_at: st
         )
     )
 
+    doc.build(story)
+    return buf.getvalue()
+
+
+def _build_signature_footer_table(
+    sig: dict[str, Any],
+    qr_png_bytes: bytes,
+    verify_url: str,
+    cell_left: ParagraphStyle,
+    section_style: ParagraphStyle,
+) -> list[Any]:
+    elements: list[Any] = [
+        Paragraph("Pengesahan &amp; Tanda Tangan Digital Elektronik (TTD Digital)", section_style),
+    ]
+    seal_style = ParagraphStyle(
+        "STSealHeader",
+        parent=cell_left,
+        fontName="Helvetica-Bold",
+        fontSize=8.0,
+        leading=10.5,
+        textColor=EMERALD_DARK,
+    )
+    mono_small = ParagraphStyle(
+        "STMonoSmall",
+        parent=cell_left,
+        fontName="Helvetica",
+        fontSize=6.8,
+        leading=9.2,
+        textColor=SLATE_MUTED,
+    )
+    sig_info = Paragraph(
+        f"<b>Status: TERVERIFIKASI CRYPTOGRAPHIC SEAL (VALID)</b><br/>"
+        f"<b>No. Sertifikat:</b> {escape(str(sig['certificate_no']))}<br/>"
+        f"<b>Penandatangan:</b> {escape(str(sig['signer_name']))}<br/>"
+        f"<b>Peran:</b> {escape(str(sig['signer_role']))}<br/>"
+        f"<b>No. Izin Pertek:</b> {escape(str(sig['signer_license_no']))}<br/>"
+        f"<b>Otoritas Audit:</b> {escape(str(sig['auditor_authority']))}<br/>"
+        f"<b>Algoritma &amp; Key ID:</b> {escape(str(sig['algorithm']))} ({escape(str(sig['key_id']))})<br/>"
+        f"<b>Waktu TTD (UTC):</b> {escape(str(sig['signed_at_utc']))}<br/>"
+        f"<b>Fingerprint TTD:</b> {escape(str(sig['signature_fingerprint']))}<br/>"
+        f"<b>Signature Hex:</b> {escape(str(sig['signature_hex']))}",
+        mono_small,
+    )
+    qr_img = Image(io.BytesIO(qr_png_bytes), width=28 * mm, height=28 * mm)
+    qr_caption = Paragraph(
+        f"Pindai QR untuk verifikasi online:<br/>{escape(verify_url)}",
+        mono_small,
+    )
+    qr_box = Table([[qr_img], [qr_caption]], colWidths=[44 * mm])
+    qr_box.setStyle(
+        TableStyle(
+            [
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 2),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ]
+        )
+    )
+    header_bar = Paragraph(
+        f"SirkularTrace Electronic Trust Authority · {escape(str(sig['signature_fingerprint']))}",
+        seal_style,
+    )
+    sig_table = Table(
+        [
+            [header_bar, ""],
+            [sig_info, qr_box],
+        ],
+        colWidths=[132 * mm, 48 * mm],
+    )
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("SPAN", (0, 0), (1, 0)),
+                ("BACKGROUND", (0, 0), (1, 0), colors.HexColor("#ECFDF5")),
+                ("BACKGROUND", (0, 1), (-1, 1), colors.white),
+                ("BOX", (0, 0), (-1, -1), 1.0, EMERALD_DARK),
+                ("LINEBELOW", (0, 0), (1, 0), 0.6, EMERALD_DARK),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
+    elements.append(sig_table)
+    return elements
+
+
+def generate_dpp_certificate_pdf(
+    verify_payload: dict[str, Any],
+    qr_png_bytes: bytes,
+    verify_url: str,
+) -> bytes:
+    """Build a signed A4 Digital Product Passport Certificate PDF with embedded scannable QR and digital seal."""
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+        topMargin=14 * mm,
+        bottomMargin=14 * mm,
+        title="Sertifikat Digital Product Passport - SirkularTrace",
+    )
+    (
+        title_style,
+        subtitle_style,
+        section_style,
+        _body_style,
+        cell_left,
+        cell_right,
+        cell_header,
+        cell_header_right,
+    ) = _build_styles()
+
+    passport = verify_payload["passport"]
+    sig = verify_payload["digital_signature"]
+    proofs = verify_payload["co2e_calculation_proof"]
+    eq = passport["carbon_equivalencies"]
+
+    story: list[Any] = [
+        Paragraph("SERTIFIKAT KETERTELUSURAN &amp; DIGITAL PRODUCT PASSPORT", title_style),
+        Paragraph(
+            f"No. Sertifikat: {escape(str(sig['certificate_no']))} | Kode DPP: {escape(str(passport['dpp_code']))} "
+            f"| SKU: {escape(str(passport['product_sku']))}",
+            subtitle_style,
+        ),
+    ]
+    if verify_payload.get("simulation_disclaimer"):
+        banner = Table(
+            [[_p(f"KETERANGAN DATA: {verify_payload['simulation_disclaimer']}", cell_left)]],
+            colWidths=[180 * mm],
+        )
+        banner.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), AMBER_BG),
+                    ("BOX", (0, 0), (-1, -1), 0.7, colors.HexColor("#D97706")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
+        story.append(banner)
+        story.append(Spacer(1, 4 * mm))
+
+    spec_rows = [
+        [_p("Identitas Produk &amp; Pengolah (POV 2 &amp; POV 3)", cell_header), _p("Nilai Terverifikasi", cell_header)],
+        [_p("Nama Produk Akhir", cell_left), _p(passport["product_name"], cell_left)],
+        [_p("Mitra Pengolah / Penerbit", cell_left), _p(f"{passport['processor_name']} ({passport['processor_city']})", cell_left)],
+        [_p("Nomor Izin Pertek Pengolah", cell_left), _p(passport["processor_pertek_no"], cell_left)],
+        [_p("Berat Total Produk / Konten Daur Ulang", cell_left), _p(f"{passport['total_product_weight_kg']:,.2f} kg ({passport['recycled_content_pct']:.2f}% konten daur ulang)", cell_left)],
+        [_p("Total Emisi GRK Dicegah", cell_left), _p(f"{passport['total_co2e_avoided_kg']:,.2f} kg CO2e (setara {eq['equivalent_tree_seedlings_10yr']:,.1f} bibit pohon 10 thn)", cell_left)],
+        [_p("Hash Integritas SHA-256", cell_left), _p(passport["verification_hash"], cell_left)],
+    ]
+    spec_table = Table(spec_rows, colWidths=[58 * mm, 122 * mm], repeatRows=1)
+    spec_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), EMERALD_DARK),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, SLATE_LIGHT]),
+                ("GRID", (0, 0), (-1, -1), 0.45, SLATE_BORDER),
+                ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
+    story.append(spec_table)
+    story.append(Spacer(1, 4 * mm))
+
+    story.append(Paragraph("Rantai Asal-Usul Bahan Baku Sekunder (POV 1 -> POV 2)", section_style))
+    trace_rows = [
+        [
+            _p("Batch", cell_header),
+            _p("Pabrik Penghasil (POV 1)", cell_header),
+            _p("Izin Pertek", cell_header),
+            _p("Material", cell_header),
+            _p("Alokasi (kg)", cell_header_right),
+            _p("CO2e (kg)", cell_header_right),
+        ]
+    ]
+    for tr in passport["batch_traces"]:
+        trace_rows.append(
+            [
+                _p(tr["batch_code"], cell_left),
+                _p(tr["generator_name"], cell_left),
+                _p(tr["pertek_license_no"], cell_left),
+                _p(str(tr["material_type"]).replace("_", " "), cell_left),
+                _p(f"{tr['allocated_weight_kg']:,.1f}", cell_right),
+                _p(f"{tr['co2e_avoided_kg']:,.2f}", cell_right),
+            ]
+        )
+    trace_table = Table(trace_rows, colWidths=[24 * mm, 46 * mm, 38 * mm, 28 * mm, 22 * mm, 22 * mm], repeatRows=1)
+    trace_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), SLATE_DARK),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, SLATE_LIGHT]),
+                ("GRID", (0, 0), (-1, -1), 0.4, SLATE_BORDER),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
+    story.append(trace_table)
+    story.append(Spacer(1, 3 * mm))
+
+    for pr in proofs:
+        story.append(_p(f"- {pr['batch_code']}: {pr['calculation_expression']} ({pr['methodology_reference']})", cell_left))
+
+    story.append(Spacer(1, 4 * mm))
+    story.extend(_build_signature_footer_table(sig, qr_png_bytes, verify_url, cell_left, section_style))
+    doc.build(story)
+    return buf.getvalue()
+
+
+def generate_batch_certificate_pdf(
+    verify_payload: dict[str, Any],
+    qr_png_bytes: bytes,
+    verify_url: str,
+) -> bytes:
+    """Build a signed A4 Waste Batch Traceability Certificate PDF with embedded scannable QR and digital seal."""
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+        topMargin=14 * mm,
+        bottomMargin=14 * mm,
+        title="Sertifikat Ketertelusuran Batch Limbah - SirkularTrace",
+    )
+    (
+        title_style,
+        subtitle_style,
+        section_style,
+        _body_style,
+        cell_left,
+        _cell_right,
+        cell_header,
+        _cell_header_right,
+    ) = _build_styles()
+
+    batch = verify_payload["batch"]
+    sig = verify_payload["digital_signature"]
+
+    story: list[Any] = [
+        Paragraph("SERTIFIKAT KETERTELUSURAN BATCH LIMBAH INDUSTRI", title_style),
+        Paragraph(
+            f"No. Sertifikat: {escape(str(sig['certificate_no']))} | Kode Batch: {escape(str(batch['batch_code']))} "
+            f"| Token QR: {escape(str(batch['qr_token']))}",
+            subtitle_style,
+        ),
+    ]
+    if verify_payload.get("simulation_disclaimer"):
+        banner = Table(
+            [[_p(f"KETERANGAN DATA: {verify_payload['simulation_disclaimer']}", cell_left)]],
+            colWidths=[180 * mm],
+        )
+        banner.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), AMBER_BG),
+                    ("BOX", (0, 0), (-1, -1), 0.7, colors.HexColor("#D97706")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
+        story.append(banner)
+        story.append(Spacer(1, 4 * mm))
+
+    guardrail_text = (
+        f"DIBLOKIR GUARDRAIL K3/B3: {batch['b3_block_reason'] or 'Wajib pengelola B3 berizin KLHK'}"
+        if batch["is_b3_flagged"]
+        else "LOLOS GUARDRAIL NON-B3 (Memenuhi syarat jalur sirkular / simbiosis industri)"
+    )
+
+    spec_rows = [
+        [_p("Parameter Ketertelusuran Batch", cell_header), _p("Data Tercatat &amp; Terverifikasi", cell_header)],
+        [_p("Pabrik Penghasil (POV 1)", cell_left), _p(f"{batch['generator_name']} ({batch['generator_city']})", cell_left)],
+        [_p("Izin Pertek Penghasil", cell_left), _p(batch["generator_pertek_no"], cell_left)],
+        [_p("Jenis Material &amp; Bentuk Fisik", cell_left), _p(f"{str(batch['material_type']).replace('_', ' ')} ({str(batch['physical_form']).replace('_', ' ')})", cell_left)],
+        [_p("Sumber Pencatatan &amp; Status", cell_left), _p(f"{str(batch['intake_source']).replace('_', ' ')} · Status: {str(batch['status']).replace('_', ' ')}", cell_left)],
+        [_p("Neraca Massa (Kekekalan Massa)", cell_left), _p(f"Input {batch['weight_kg']:,.2f} kg = Bersih {batch['clean_recoverable_kg']:,.2f} kg + Residu {batch['residual_weight_kg']:,.2f} kg (Teralokasi DPP: {batch['allocated_to_dpp_kg']:,.2f} kg, Sisa: {batch['available_weight_kg']:,.2f} kg)", cell_left)],
+        [_p("Kadar Kontaminan / Air", cell_left), _p(f"Kontaminan {batch['contamination_pct']:.2f}% · Kadar Air {batch['moisture_pct']:.2f}%", cell_left)],
+        [_p("Kepatuhan K3 / B3 (PP 22/2021)", cell_left), _p(guardrail_text, cell_left)],
+        [_p("Mitra Pengolah (POV 2)", cell_left), _p(batch.get("matched_processor_name") or "Belum dikunci ke mitra pengolah", cell_left)],
+        [_p("Potensi CO2e Dicegah", cell_left), _p(f"{batch['potential_co2e_avoided_kg']:,.2f} kg CO2e", cell_left)],
+    ]
+    spec_table = Table(spec_rows, colWidths=[58 * mm, 122 * mm], repeatRows=1)
+    spec_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), EMERALD_DARK),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, SLATE_LIGHT]),
+                ("GRID", (0, 0), (-1, -1), 0.45, SLATE_BORDER),
+                ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
+    story.append(spec_table)
+    story.append(Spacer(1, 5 * mm))
+    story.extend(_build_signature_footer_table(sig, qr_png_bytes, verify_url, cell_left, section_style))
     doc.build(story)
     return buf.getvalue()

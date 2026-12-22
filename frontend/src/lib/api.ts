@@ -274,12 +274,30 @@ export interface DigitalProductPassport {
   };
 }
 
+export interface DigitalSignatureProof {
+  certificate_no: string;
+  certificate_type: string;
+  algorithm: string;
+  key_id: string;
+  signed_at_utc: string;
+  signer_name: string;
+  signer_role: string;
+  signer_license_no: string;
+  auditor_authority: string;
+  payload_sha256: string;
+  signature_hex: string;
+  signature_fingerprint: string;
+  canonical_payload: string;
+  signature_valid: boolean;
+}
+
 export interface PublicVerifyResponse {
   verified: boolean;
   hash_algorithm: string;
   verification_timestamp_utc: string;
   simulation_disclaimer: string | null;
   passport: DigitalProductPassport;
+  digital_signature: DigitalSignatureProof;
   co2e_calculation_proof: Array<{
     batch_code: string;
     material_type: string;
@@ -289,6 +307,51 @@ export interface PublicVerifyResponse {
     calculation_expression: string;
     methodology_reference: string;
   }>;
+}
+
+export interface PublicBatchVerifyResponse {
+  verified: boolean;
+  hash_algorithm: string;
+  verification_timestamp_utc: string;
+  simulation_disclaimer: string | null;
+  batch: {
+    id: number;
+    batch_code: string;
+    qr_token: string;
+    generator_id: number;
+    generator_name: string;
+    generator_city: string;
+    generator_sector: string;
+    generator_pertek_no: string;
+    material_type: string;
+    physical_form: string;
+    intake_source: string;
+    status: string;
+    weight_kg: number;
+    contamination_pct: number;
+    moisture_pct: number;
+    residual_weight_kg: number;
+    clean_recoverable_kg: number;
+    allocated_to_dpp_kg: number;
+    available_weight_kg: number;
+    mass_balance_valid: boolean;
+    is_b3_flagged: boolean;
+    b3_block_reason: string | null;
+    is_simulation_data: boolean;
+    potential_co2e_avoided_kg: number;
+    matched_processor_name: string | null;
+    matched_processor_city: string | null;
+    distance_km: number | null;
+    linked_dpps: Array<{
+      dpp_id: number;
+      dpp_code: string;
+      product_name: string;
+      verification_hash: string;
+      allocated_weight_kg: number;
+    }>;
+    created_at: string;
+  };
+  digital_signature: DigitalSignatureProof;
 }
 
 export interface ComplianceSummary {

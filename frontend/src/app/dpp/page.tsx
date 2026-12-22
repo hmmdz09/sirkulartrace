@@ -535,23 +535,32 @@ function DppWorkbench() {
               </p>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <a
-                href={`${API_BASE_URL}/api/dpp/${activeQrDpp.id}/qr?format=png&base_url=${encodeURIComponent(originForQr)}`}
-                download={`${activeQrDpp.dpp_code}_Verify_QR.png`}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#065F46] px-3 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
+            <div className="mt-4 space-y-2.5">
+              <Link
+                href={`/verify/${activeQrDpp.verification_hash}`}
+                onClick={() => setActiveQrDpp(null)}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#065F46] px-3 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
               >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                PNG
-              </a>
-              <a
-                href={`${API_BASE_URL}/api/dpp/${activeQrDpp.id}/qr?format=svg&base_url=${encodeURIComponent(originForQr)}`}
-                download={`${activeQrDpp.dpp_code}_Verify_QR.svg`}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#7B8CA3] bg-white px-3 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                SVG
-              </a>
+                Buka Sertifikat &amp; TTD Digital
+              </Link>
+              <div className="grid grid-cols-2 gap-2.5">
+                <a
+                  href={`${API_BASE_URL}/api/dpp/${activeQrDpp.id}/qr?format=png&base_url=${encodeURIComponent(originForQr)}`}
+                  download={`${activeQrDpp.dpp_code}_Verify_QR.png`}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#7B8CA3] bg-white px-3 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  QR PNG
+                </a>
+                <a
+                  href={`${API_BASE_URL}/api/dpp/${activeQrDpp.id}/qr?format=svg&base_url=${encodeURIComponent(originForQr)}`}
+                  download={`${activeQrDpp.dpp_code}_Verify_QR.svg`}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#7B8CA3] bg-white px-3 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  QR SVG
+                </a>
+              </div>
             </div>
           </div>
         </div>

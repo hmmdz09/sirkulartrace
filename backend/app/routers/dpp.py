@@ -14,16 +14,24 @@ from app.models import (
     DigitalProductPassport,
     OrgType,
     Organization,
+    SymbiosisMatch,
     WasteBatch,
 )
 from app.schemas import DPPBatchTraceItem, DPPCreateRequest, DPPOut
 from app.services.carbon_calculator import (
     EMISSION_FACTORS,
+    calculate_batch_potential_co2e,
     calculate_co2e_avoided_for_clean_mass,
     compute_batch_mass_balance,
     compute_carbon_equivalencies,
 )
+from app.services.digital_signature import (
+    build_batch_digital_signature,
+    build_dpp_digital_signature,
+    resolve_public_frontend_origin,
+)
 from app.services.event_bus import event_broker
+from app.services.pdf_exporter import generate_batch_certificate_pdf, generate_dpp_certificate_pdf
 from app.services.qr_service import generate_qr_png_bytes, generate_qr_svg_bytes
 
 router = APIRouter(prefix="/api", tags=["Digital Product Passport & Public Verification"])
@@ -235,7 +243,7 @@ def get_dpp_public_qr_code(
     if dpp is None:
         raise HTTPException(status_code=404, detail="Digital Product Passport tidak ditemukan.")
 
-    frontend_origin = (base_url or os.environ.get("FRONTEND_BASE_URL", "http://localhost:3000")).rstrip("/")
+    frontend_origin = resolve_public_frontend_origin(base_url)
     verify_url = f"{frontend_origin}/verify/{dpp.verification_hash}"
 
     if format == "svg":
@@ -254,22 +262,141 @@ def get_dpp_public_qr_code(
     )
 
 
-@router.get("/verify/{verification_hash}")
-def verify_public_digital_product_passport(
-    verification_hash: str,
-    db: Session = Depends(get_db),
-):
-    dpp = (
-        db.query(DigitalProductPassport)
-        .filter(DigitalProductPassport.verification_hash == verification_hash)
+def _build_batch_verify_payload(batch: WasteBatch, db: Session) -> dict:
+    gen = batch.generator
+    allocated = (
+        db.query(func.coalesce(func.sum(DPPBatchLink.allocated_weight_kg), 0.0))
+        .filter(DPPBatchLink.batch_id == batch.id)
+        .scalar()
+        or 0.0
+    )
+    mb = compute_batch_mass_balance(
+        weight_kg=batch.weight_kg,
+        contamination_pct=batch.contamination_pct,
+        already_allocated_kg=float(allocated),
+    )
+    mass_balance_valid = round(float(allocated) + mb["residual_weight_kg"] - batch.weight_kg, 4) <= 1e-6
+    co2e_pot = calculate_batch_potential_co2e(
+        material_type=batch.material_type,
+        weight_kg=batch.weight_kg,
+        contamination_pct=batch.contamination_pct,
+        is_b3_flagged=batch.is_b3_flagged,
+    )
+    locked_match = (
+        db.query(SymbiosisMatch)
+        .filter(SymbiosisMatch.batch_id == batch.id, SymbiosisMatch.is_locked.is_(True))
         .first()
     )
-    if dpp is None:
+    matched_proc = locked_match.demand.processor if locked_match and locked_match.demand else None
+
+    linked_dpps = [
+        {
+            "dpp_id": link.dpp.id,
+            "dpp_code": link.dpp.dpp_code,
+            "product_name": link.dpp.product_name,
+            "verification_hash": link.dpp.verification_hash,
+            "allocated_weight_kg": round(link.allocated_weight_kg, 2),
+        }
+        for link in batch.dpp_links
+        if link.dpp is not None
+    ]
+
+    gen_name = gen.name if gen else "-"
+    gen_pertek = gen.pertek_license_no if gen else "-"
+
+    sig = build_batch_digital_signature(
+        batch_code=batch.batch_code,
+        qr_token=batch.qr_token,
+        generator_name=gen_name,
+        generator_pertek_no=gen_pertek,
+        material_type=batch.material_type.value,
+        weight_kg=batch.weight_kg,
+        contamination_pct=batch.contamination_pct,
+        moisture_pct=batch.moisture_pct,
+        is_b3_flagged=batch.is_b3_flagged,
+        created_at=batch.created_at,
+    )
+
+    return {
+        "verified": True,
+        "hash_algorithm": "SHA-256",
+        "verification_timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "simulation_disclaimer": (
+            "Data Simulasi Laboratorium (TKT 3-4)" if batch.is_simulation_data else None
+        ),
+        "batch": {
+            "id": batch.id,
+            "batch_code": batch.batch_code,
+            "qr_token": batch.qr_token,
+            "generator_id": batch.generator_id,
+            "generator_name": gen_name,
+            "generator_city": gen.city if gen else "-",
+            "generator_sector": gen.industry_sector if gen else "-",
+            "generator_pertek_no": gen_pertek,
+            "material_type": batch.material_type.value,
+            "physical_form": batch.physical_form.value,
+            "intake_source": batch.intake_source.value,
+            "status": batch.status.value,
+            "weight_kg": round(batch.weight_kg, 2),
+            "contamination_pct": round(batch.contamination_pct, 2),
+            "moisture_pct": round(batch.moisture_pct, 2),
+            "residual_weight_kg": mb["residual_weight_kg"],
+            "clean_recoverable_kg": mb["clean_recoverable_kg"],
+            "allocated_to_dpp_kg": mb["allocated_weight_kg"],
+            "available_weight_kg": mb["available_weight_kg"],
+            "mass_balance_valid": mass_balance_valid,
+            "is_b3_flagged": batch.is_b3_flagged,
+            "b3_block_reason": batch.b3_Block_reason,
+            "is_simulation_data": batch.is_simulation_data,
+            "potential_co2e_avoided_kg": round(co2e_pot, 2),
+            "matched_processor_name": matched_proc.name if matched_proc else None,
+            "matched_processor_city": matched_proc.city if matched_proc else None,
+            "distance_km": locked_match.distance_km if locked_match else None,
+            "linked_dpps": linked_dpps,
+            "created_at": batch.created_at.isoformat(),
+        },
+        "digital_signature": sig,
+    }
+
+
+@router.get("/verify/batch/{qr_token}")
+def verify_public_batch_certificate(qr_token: str, db: Session = Depends(get_db)):
+    batch = db.query(WasteBatch).filter(WasteBatch.qr_token == qr_token).first()
+    if batch is None:
         raise HTTPException(
             status_code=404,
-            detail="Hash verifikasi Digital Product Passport tidak terdaftar atau tidak valid.",
+            detail="Token QR sertifikat batch tidak terdaftar atau tidak valid.",
         )
+    return _build_batch_verify_payload(batch, db)
 
+
+@router.get("/verify/batch/{qr_token}/certificate/pdf")
+def export_batch_signed_certificate_pdf(
+    qr_token: str,
+    base_url: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    batch = db.query(WasteBatch).filter(WasteBatch.qr_token == qr_token).first()
+    if batch is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Token QR sertifikat batch tidak terdaftar atau tidak valid.",
+        )
+    payload = _build_batch_verify_payload(batch, db)
+    frontend_origin = resolve_public_frontend_origin(base_url)
+    verify_url = f"{frontend_origin}/verify/batch/{batch.qr_token}"
+    qr_png = generate_qr_png_bytes(verify_url)
+    pdf_bytes = generate_batch_certificate_pdf(payload, qr_png, verify_url)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="Sertifikat_{batch.batch_code}_SirkularTrace.pdf"'
+        },
+    )
+
+
+def _build_dpp_verify_payload(dpp: DigitalProductPassport) -> dict:
     serialized = serialize_dpp(dpp)
     formula_breakdown = []
     for trace in serialized.batch_traces:
@@ -298,4 +425,53 @@ def verify_public_digital_product_passport(
         ),
         "passport": serialized.model_dump(),
         "co2e_calculation_proof": formula_breakdown,
+        "digital_signature": build_dpp_digital_signature(serialized),
     }
+
+
+@router.get("/verify/{verification_hash}")
+def verify_public_digital_product_passport(
+    verification_hash: str,
+    db: Session = Depends(get_db),
+):
+    dpp = (
+        db.query(DigitalProductPassport)
+        .filter(DigitalProductPassport.verification_hash == verification_hash)
+        .first()
+    )
+    if dpp is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Hash verifikasi Digital Product Passport tidak terdaftar atau tidak valid.",
+        )
+    return _build_dpp_verify_payload(dpp)
+
+
+@router.get("/verify/{verification_hash}/certificate/pdf")
+def export_dpp_signed_certificate_pdf(
+    verification_hash: str,
+    base_url: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    dpp = (
+        db.query(DigitalProductPassport)
+        .filter(DigitalProductPassport.verification_hash == verification_hash)
+        .first()
+    )
+    if dpp is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Hash verifikasi Digital Product Passport tidak terdaftar atau tidak valid.",
+        )
+    payload = _build_dpp_verify_payload(dpp)
+    frontend_origin = resolve_public_frontend_origin(base_url)
+    verify_url = f"{frontend_origin}/verify/{dpp.verification_hash}"
+    qr_png = generate_qr_png_bytes(verify_url)
+    pdf_bytes = generate_dpp_certificate_pdf(payload, qr_png, verify_url)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="Sertifikat_{dpp.dpp_code}_SirkularTrace.pdf"'
+        },
+    )

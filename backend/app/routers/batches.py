@@ -10,6 +10,7 @@ from app.database import get_db
 from app.models import BatchStatus, DPPBatchLink, OrgType, Organization, WasteBatch
 from app.schemas import WasteBatchCreate, WasteBatchOut
 from app.services.carbon_calculator import calculate_batch_potential_co2e, compute_batch_mass_balance
+from app.services.digital_signature import resolve_public_frontend_origin
 from app.services.event_bus import event_broker
 from app.services.qr_service import generate_qr_png_bytes, generate_qr_svg_bytes
 
@@ -226,34 +227,25 @@ def update_batch_status(
 def get_batch_qr_code(
     batch_id: int,
     format: str = Query(default="png", pattern="^(png|svg)$"),
+    base_url: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ):
     batch = db.query(WasteBatch).filter(WasteBatch.id == batch_id).first()
     if batch is None:
         raise HTTPException(status_code=404, detail="Batch limbah tidak ditemukan.")
 
-    qr_payload = json.dumps(
-        {
-            "system": "SirkularTrace",
-            "batch_code": batch.batch_code,
-            "qr_token": batch.qr_token,
-            "material": batch.material_type.value,
-            "weight_kg": batch.weight_kg,
-            "b3_flagged": batch.is_b3_flagged,
-            "generator": batch.generator.name if batch.generator else "-",
-        },
-        ensure_ascii=False,
-    )
+    frontend_origin = resolve_public_frontend_origin(base_url)
+    verify_url = f"{frontend_origin}/verify/batch/{batch.qr_token}"
 
     if format == "svg":
-        svg_bytes = generate_qr_svg_bytes(qr_payload)
+        svg_bytes = generate_qr_svg_bytes(verify_url)
         return Response(
             content=svg_bytes,
             media_type="image/svg+xml",
             headers={"Content-Disposition": f'inline; filename="{batch.batch_code}_QR.svg"'},
         )
 
-    png_bytes = generate_qr_png_bytes(qr_payload)
+    png_bytes = generate_qr_png_bytes(verify_url)
     return Response(
         content=png_bytes,
         media_type="image/png",

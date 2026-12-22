@@ -792,68 +792,86 @@ export default function BatchesAndIoTPage() {
         )}
       </section>
 
-      {activeQrBatch && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="judul-modal-qr-batch"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-        >
-          <div className="card-surface w-full max-w-sm p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="judul-modal-qr-batch" className="text-base font-extrabold text-slate-900">
-                  QR {activeQrBatch.batch_code}
-                </h2>
-                <p className="font-mono text-[11px] text-slate-600">{activeQrBatch.qr_token}</p>
+      {activeQrBatch && (() => {
+        const originForQr =
+          typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+        const verifyBatchPath = `/verify/batch/${encodeURIComponent(activeQrBatch.qr_token)}`;
+        const qrBaseQuery = `base_url=${encodeURIComponent(originForQr)}`;
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="judul-modal-qr-batch"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          >
+            <div className="card-surface w-full max-w-sm p-6 shadow-xl">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 id="judul-modal-qr-batch" className="text-base font-extrabold text-slate-900">
+                    QR Sertifikat {activeQrBatch.batch_code}
+                  </h2>
+                  <p className="font-mono text-[11px] text-slate-600">{activeQrBatch.qr_token}</p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Tutup dialog QR Batch"
+                  onClick={() => setActiveQrBatch(null)}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#7B8CA3] text-slate-800 hover:bg-slate-100"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
-              <button
-                type="button"
-                aria-label="Tutup dialog QR Batch"
-                onClick={() => setActiveQrBatch(null)}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#7B8CA3] text-slate-800 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
 
-            <div className="mt-4 flex flex-col items-center rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] p-4">
-              <img
-                src={`${API_BASE_URL}/api/batches/${activeQrBatch.id}/qr?format=png`}
-                alt={`Kode QR batch ${activeQrBatch.batch_code}`}
-                width={210}
-                height={210}
-                className="rounded border border-[#DCE4EE] bg-white p-2"
-              />
-              <p className="mt-2 text-xs font-semibold text-slate-800">
-                {activeQrBatch.material_type} · {formatKg(activeQrBatch.weight_kg)}
-              </p>
-              <p className="text-[11px] text-slate-600">
-                {formatDateTimeId(activeQrBatch.created_at)}
-              </p>
-            </div>
+              <div className="mt-4 flex flex-col items-center rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] p-4">
+                <img
+                  src={`${API_BASE_URL}/api/batches/${activeQrBatch.id}/qr?format=png&${qrBaseQuery}`}
+                  alt={`Kode QR batch ${activeQrBatch.batch_code}`}
+                  width={210}
+                  height={210}
+                  className="rounded border border-[#DCE4EE] bg-white p-2"
+                />
+                <p className="mt-2 text-xs font-semibold text-slate-800">
+                  {formatMaterialLabel(activeQrBatch.material_type)} · {formatKg(activeQrBatch.weight_kg)}
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  {formatDateTimeId(activeQrBatch.created_at)}
+                </p>
+                <p className="mt-1.5 break-all text-center font-mono text-[10px] text-slate-600">
+                  {originForQr}/verify/batch/{activeQrBatch.qr_token}
+                </p>
+              </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <a
-                href={`${API_BASE_URL}/api/batches/${activeQrBatch.id}/qr?format=png`}
-                download={`${activeQrBatch.batch_code}_QR.png`}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#065F46] px-3 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                PNG
-              </a>
-              <a
-                href={`${API_BASE_URL}/api/batches/${activeQrBatch.id}/qr?format=svg`}
-                download={`${activeQrBatch.batch_code}_QR.svg`}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#7B8CA3] bg-white px-3 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                SVG
-              </a>
+              <div className="mt-4 space-y-2.5">
+                <Link
+                  href={verifyBatchPath}
+                  onClick={() => setActiveQrBatch(null)}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#065F46] px-3 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
+                >
+                  Buka Sertifikat &amp; TTD Digital
+                </Link>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <a
+                    href={`${API_BASE_URL}/api/batches/${activeQrBatch.id}/qr?format=png&${qrBaseQuery}`}
+                    download={`${activeQrBatch.batch_code}_QR.png`}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#7B8CA3] bg-white px-3 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    QR PNG
+                  </a>
+                  <a
+                    href={`${API_BASE_URL}/api/batches/${activeQrBatch.id}/qr?format=svg&${qrBaseQuery}`}
+                    download={`${activeQrBatch.batch_code}_QR.svg`}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#7B8CA3] bg-white px-3 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    QR SVG
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
