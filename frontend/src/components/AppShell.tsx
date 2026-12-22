@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { ActiveRole } from "@/lib/api";
+import { useGsapRouteTransition } from "@/components/GsapMotion";
 import { useRole } from "@/components/RoleContext";
 import { SimulationBadge } from "@/components/StateViews";
 
@@ -55,8 +56,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { role, setRole, syncStatus, lastEvent, dismissLastEvent } = useRole();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mainContentRef = useRef<HTMLElement | null>(null);
 
   const isPublicVerifyPage = pathname?.startsWith("/verify/");
+
+  useGsapRouteTransition(mainContentRef, pathname || "/");
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -103,7 +107,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Dasbor
             </Link>
           </header>
-          <main id="konten-utama">{children}</main>
+          <main ref={mainContentRef} id="konten-utama">{children}</main>
         </div>
       </div>
     );
@@ -319,7 +323,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           )}
 
-          <main id="konten-utama" className="min-w-0 flex-1">
+          <main ref={mainContentRef} id="konten-utama" className="min-w-0 flex-1">
             {children}
           </main>
         </div>

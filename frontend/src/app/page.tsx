@@ -159,7 +159,7 @@ export default function ExecutiveDashboardPage() {
           {role === "waste_generator" && (
             <Link
               href="/batches"
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#064E3B]"
             >
               + Catat Batch
             </Link>
@@ -168,7 +168,7 @@ export default function ExecutiveDashboardPage() {
           {role === "recycler_processor" && (
             <Link
               href="/dpp"
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#064E3B]"
             >
               + Terbitkan DPP
             </Link>
@@ -177,7 +177,7 @@ export default function ExecutiveDashboardPage() {
           {role === "environmental_auditor" && (
             <a
               href={`${API_BASE_URL}/api/compliance/export/pdf`}
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#064E3B]"
             >
               Unduh PDF Pertek
             </a>

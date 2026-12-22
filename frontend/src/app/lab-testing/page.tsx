@@ -407,6 +407,8 @@ export default function LabTestingPage() {
                             stroke="#0F172A"
                             strokeWidth={2}
                             dot={false}
+                            animationDuration={500}
+                            animationEasing="ease-out"
                           />
                           <Line
                             type="monotone"
@@ -415,6 +417,8 @@ export default function LabTestingPage() {
                             stroke="#065F46"
                             strokeWidth={2.5}
                             dot={{ r: 2.5 }}
+                            animationDuration={500}
+                            animationEasing="ease-out"
                           />
                         </LineChart>
                       </ResponsiveContainer>

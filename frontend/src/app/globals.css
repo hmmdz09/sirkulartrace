@@ -69,7 +69,15 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-  transition: box-shadow 220ms ease, transform 220ms ease;
+  transition: box-shadow 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-hover {
+  transition: box-shadow 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card-hover:hover {

@@ -164,7 +164,9 @@ function RightRingSummaryCard({
                 innerRadius={56}
                 outerRadius={76}
                 stroke="none"
-                isAnimationActive={false}
+                isAnimationActive={true}
+                animationDuration={500}
+                animationEasing="ease-out"
               >
                 {ringData.map((entry) => (
                   <Cell key={entry.name} fill={entry.color} />
@@ -276,6 +278,8 @@ function CleanBottomSplitCard({
                 stroke="#0F172A"
                 strokeWidth={2}
                 fill="url(#areaSlate)"
+                animationDuration={500}
+                animationEasing="ease-out"
               />
               <Area
                 type="monotone"
@@ -284,6 +288,8 @@ function CleanBottomSplitCard({
                 stroke="#F59E0B"
                 strokeWidth={2}
                 fill="url(#areaAmber)"
+                animationDuration={500}
+                animationEasing="ease-out"
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -519,8 +525,8 @@ export function GeneratorDashboardView({
                     formatter={(v: number) => [`${formatNumber(v, 0)} kg`, ""]}
                     contentStyle={{ borderRadius: "10px", borderColor: "#E2E8F0", fontSize: "12px" }}
                   />
-                  <Bar dataKey="tercatat" name="Tercatat" fill="#F59E0B" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="tersalur" name="Tersalur" fill="#0F172A" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="tercatat" name="Tercatat" fill="#F59E0B" radius={[4, 4, 0, 0]} animationDuration={500} animationEasing="ease-out" />
+                  <Bar dataKey="tersalur" name="Tersalur" fill="#0F172A" radius={[4, 4, 0, 0]} animationDuration={500} animationEasing="ease-out" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -645,8 +651,8 @@ export function ProcessorDashboardView({
                     formatter={(v: number) => [`${formatNumber(v, 1)} Ton`, ""]}
                     contentStyle={{ borderRadius: "10px", borderColor: "#E2E8F0", fontSize: "12px" }}
                   />
-                  <Bar dataKey="tersedia" name="Pasokan (Ton)" fill="#F59E0B" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="kapasitas" name="Kapasitas (Ton)" fill="#0F172A" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="tersedia" name="Pasokan (Ton)" fill="#F59E0B" radius={[4, 4, 0, 0]} animationDuration={500} animationEasing="ease-out" />
+                  <Bar dataKey="kapasitas" name="Kapasitas (Ton)" fill="#0F172A" radius={[4, 4, 0, 0]} animationDuration={500} animationEasing="ease-out" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -764,8 +770,8 @@ export function AuditorDashboardView({
                     formatter={(v: number) => [`${formatNumber(v, 0)} kg`, ""]}
                     contentStyle={{ borderRadius: "10px", borderColor: "#E2E8F0", fontSize: "12px" }}
                   />
-                  <Bar dataKey="sisaBersih" name="Stok Tersedia" fill="#F59E0B" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="dpp" name="Teralokasi DPP" fill="#0F172A" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="sisaBersih" name="Stok Tersedia" fill="#F59E0B" radius={[4, 4, 0, 0]} animationDuration={500} animationEasing="ease-out" />
+                  <Bar dataKey="dpp" name="Teralokasi DPP" fill="#0F172A" radius={[4, 4, 0, 0]} animationDuration={500} animationEasing="ease-out" />
                 </BarChart>
               </ResponsiveContainer>
             </div>

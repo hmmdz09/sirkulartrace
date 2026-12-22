@@ -4,7 +4,7 @@ import { RefObject, useEffect } from "react";
 import gsap from "gsap";
 
 /**
- * Smooth, GPU-composited GSAP entrance animations for KPI cards, panels, and table rows.
+ * Smooth 0.5s GPU-composited GSAP stagger entrance for KPI cards, panels, and table rows.
  * Respects `prefers-reduced-motion` and cleanly reverts under React StrictMode.
  */
 export function useGsapStagger(
@@ -23,14 +23,15 @@ export function useGsapStagger(
       if (kpis.length > 0) {
         gsap.fromTo(
           kpis,
-          { opacity: 0, y: 14, scale: 0.985 },
+          { opacity: 0, y: 16, scale: 0.985 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: 0.42,
-            stagger: 0.055,
-            ease: "power3.out",
+            duration: 0.5,
+            stagger: 0.08,
+            ease: "power2.out",
+            overwrite: "auto",
             clearProps: "transform,opacity",
           }
         );
@@ -40,14 +41,15 @@ export function useGsapStagger(
       if (panels.length > 0) {
         gsap.fromTo(
           panels,
-          { opacity: 0, y: 16 },
+          { opacity: 0, y: 18 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.46,
-            delay: kpis.length > 0 ? 0.08 : 0,
-            stagger: 0.07,
-            ease: "power3.out",
+            duration: 0.5,
+            delay: kpis.length > 0 ? 0.1 : 0,
+            stagger: 0.09,
+            ease: "power2.out",
+            overwrite: "auto",
             clearProps: "transform,opacity",
           }
         );
@@ -57,14 +59,15 @@ export function useGsapStagger(
       if (rows.length > 0) {
         gsap.fromTo(
           rows,
-          { opacity: 0, y: 8 },
+          { opacity: 0, y: 10 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.32,
-            delay: 0.08,
-            stagger: 0.03,
+            duration: 0.5,
+            delay: 0.1,
+            stagger: 0.045,
             ease: "power2.out",
+            overwrite: "auto",
             clearProps: "transform,opacity",
           }
         );
@@ -73,4 +76,37 @@ export function useGsapStagger(
 
     return () => ctx.revert();
   }, [containerRef, triggerKey]);
+}
+
+/**
+ * Smooth 0.5s route-level crossfade and gentle vertical glide on page switches.
+ */
+export function useGsapRouteTransition(
+  containerRef: RefObject<HTMLElement | null>,
+  routeKey: string
+) {
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 10 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.5,
+          ease: "power2.out",
+          overwrite: "auto",
+          clearProps: "transform,opacity",
+        }
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [containerRef, routeKey]);
 }
