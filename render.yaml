@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: sirkulartrace-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SIRKULARTRACE_DB_PATH
+        value: /tmp/sirkulartrace.db
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: FRONTEND_BASE_URL
+        sync: false
+
+  - type: web
+    name: sirkulartrace-web
+    runtime: node
+    rootDir: frontend
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start -- -H 0.0.0.0 -p $PORT
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false

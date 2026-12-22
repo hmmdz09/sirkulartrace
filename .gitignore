@@ -1,0 +1,22 @@
+# SirkularTrace Monorepo Ignore Rules
+backend/.venv/
+**/__pycache__/
+*.pyc
+backend/.pytest_cache/
+backend/*.db
+backend/*.db-shm
+backend/*.db-wal
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+.env
+.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Unrelated personal workspace files kept untracked outside this repository
+dinamika-rotasi-tpack/
+Proposal_PKM-KC_2026_Kompor_Gasifikasi_TEG.docx
+Rekap_Cedera_Peserta_Divisi_Medis.pdf

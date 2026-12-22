@@ -1,0 +1,152 @@
+{
+  "model_name": "RandomForestClassifier (n_estimators=180, max_depth=12, balanced)",
+  "dataset_path": "synthetic_waste_training_data.csv",
+  "artifact_path": "suitability_rf_pipeline.joblib",
+  "data_quality_audit": {
+    "total_rows": 900,
+    "missing_target_rows_dropped": 0,
+    "invalid_weight_rows_dropped": 0,
+    "missing_feature_cells_imputed": 0
+  },
+  "train_samples": 720,
+  "holdout_test_samples": 180,
+  "split_protocol": "80% Train / 20% Hold-out Test (stratify=y, random_state=42, fit preprocessor on train only)",
+  "accuracy": 0.8944,
+  "accuracy_pct": 89.44,
+  "macro_precision": 0.8979,
+  "macro_recall": 0.8972,
+  "macro_f1": 0.8954,
+  "roc_auc_ovr": 0.9817,
+  "class_labels": [
+    "Layak_Langsung_Olah",
+    "Perlu_PreSorting_Cuci",
+    "Tidak_Sesuai_Risiko_Kontaminasi"
+  ],
+  "confusion_matrix": [
+    [
+      53,
+      2,
+      0
+    ],
+    [
+      8,
+      54,
+      1
+    ],
+    [
+      1,
+      7,
+      54
+    ]
+  ],
+  "per_class_metrics": [
+    {
+      "class_name": "Layak_Langsung_Olah",
+      "precision": 0.8548,
+      "recall": 0.9636,
+      "f1_score": 0.906,
+      "support": 55
+    },
+    {
+      "class_name": "Perlu_PreSorting_Cuci",
+      "precision": 0.8571,
+      "recall": 0.8571,
+      "f1_score": 0.8571,
+      "support": 63
+    },
+    {
+      "class_name": "Tidak_Sesuai_Risiko_Kontaminasi",
+      "precision": 0.9818,
+      "recall": 0.871,
+      "f1_score": 0.9231,
+      "support": 62
+    }
+  ],
+  "feature_importances": [
+    {
+      "feature_key": "moisture_margin_pct",
+      "feature_label": "Margin Toleransi Kadar Air (%)",
+      "importance": 0.2379,
+      "importance_pct": 23.79
+    },
+    {
+      "feature_key": "contamination_margin_pct",
+      "feature_label": "Margin Toleransi Kontaminan (%)",
+      "importance": 0.2233,
+      "importance_pct": 22.33
+    },
+    {
+      "feature_key": "contamination_pct",
+      "feature_label": "Kadar Kontaminan Batch (%)",
+      "importance": 0.1807,
+      "importance_pct": 18.07
+    },
+    {
+      "feature_key": "moisture_pct",
+      "feature_label": "Kadar Air Batch (%)",
+      "importance": 0.1377,
+      "importance_pct": 13.77
+    },
+    {
+      "feature_key": "physical_form",
+      "feature_label": "Bentuk Fisik Limbah",
+      "importance": 0.0405,
+      "importance_pct": 4.05
+    },
+    {
+      "feature_key": "is_pvc_chlorine_risk",
+      "feature_label": "Indikator Risiko Klorin / Kontaminasi PVC",
+      "importance": 0.0381,
+      "importance_pct": 3.81
+    },
+    {
+      "feature_key": "demand_max_contamination_pct",
+      "feature_label": "Batas Maks. Kontaminan Pengolah (%)",
+      "importance": 0.0363,
+      "importance_pct": 3.63
+    },
+    {
+      "feature_key": "demand_max_moisture_pct",
+      "feature_label": "Batas Maks. Kadar Air Pengolah (%)",
+      "importance": 0.0278,
+      "importance_pct": 2.78
+    },
+    {
+      "feature_key": "material_family_compatible",
+      "feature_label": "Kompatibilitas Keluarga Polimer/Biomassa",
+      "importance": 0.0228,
+      "importance_pct": 2.28
+    },
+    {
+      "feature_key": "weight_kg",
+      "feature_label": "Berat Batch (kg)",
+      "importance": 0.0182,
+      "importance_pct": 1.82
+    },
+    {
+      "feature_key": "material_exact_match",
+      "feature_label": "Kecocokan Eksak Jenis Material",
+      "importance": 0.0134,
+      "importance_pct": 1.34
+    },
+    {
+      "feature_key": "batch_material",
+      "feature_label": "Jenis Material Batch",
+      "importance": 0.0122,
+      "importance_pct": 1.22
+    },
+    {
+      "feature_key": "demand_material",
+      "feature_label": "Spesifikasi Material Pengolah",
+      "importance": 0.0113,
+      "importance_pct": 1.13
+    }
+  ],
+  "baseline_comparison": {
+    "majority_dummy_accuracy": 0.35,
+    "logistic_regression_accuracy": 0.9167,
+    "logistic_regression_macro_f1": 0.9182,
+    "random_forest_gain_over_logreg_pct": -2.22
+  },
+  "evaluated_at": "2026-12-22T11:07:42.963889+00:00"
+}
