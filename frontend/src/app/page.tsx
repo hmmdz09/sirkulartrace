@@ -12,7 +12,6 @@ import {
 } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
 import { ErrorState, LoadingState } from "@/components/StateViews";
-import { ThreePovStrip } from "@/components/ThreePovStrip";
 import {
   AuditorDashboardView,
   GeneratorDashboardView,
@@ -113,27 +112,17 @@ export default function ExecutiveDashboardPage() {
 
   const pageHeading =
     role === "waste_generator"
-      ? "POV 1 · Dasbor Pabrik Penghasil Limbah"
+      ? "Dasbor Penghasil Limbah"
       : role === "recycler_processor"
-        ? "POV 2 · Dasbor Mitra Pengolah / Daur Ulang"
-        : "POV 3 · Dasbor Auditor Lingkungan & ESG";
-
-  const pageSubheading =
-    role === "waste_generator"
-      ? "Catat batch timbulan, isolasi B3, dan salurkan ke mitra pengolah terdekat"
-      : role === "recycler_processor"
-        ? "Serap bahan baku non-B3 terverifikasi dan terbitkan Digital Product Passport"
-        : "Verifikasi kekekalan massa lintas peran, kepatuhan B3, emisi GRK & uji TKT 3-4";
+        ? "Dasbor Mitra Pengolah"
+        : "Dasbor Auditor ESG";
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-0.5">
-        <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-            {pageHeading}
-          </h1>
-          <p className="mt-0.5 text-xs font-medium text-slate-600">{pageSubheading}</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+          {pageHeading}
+        </h1>
 
         <div className="flex flex-wrap items-center gap-2">
           {role !== "environmental_auditor" && roleOrgs.length > 0 && (
@@ -147,7 +136,7 @@ export default function ExecutiveDashboardPage() {
                 onChange={(e) =>
                   setSelectedOrgId(e.target.value ? Number(e.target.value) : null)
                 }
-                className="min-h-[44px] max-w-[235px] rounded-lg border border-[#7B8CA3] bg-white px-3 py-2 text-xs font-semibold text-slate-900"
+                className="min-h-[44px] max-w-[235px] rounded-xl border border-[#7B8CA3] bg-white px-3 py-2 text-xs font-semibold text-slate-900"
               >
                 <option value="">
                   {role === "waste_generator"
@@ -166,7 +155,7 @@ export default function ExecutiveDashboardPage() {
           {role === "waste_generator" && (
             <Link
               href="/batches"
-              className="inline-flex min-h-[44px] items-center rounded-lg bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
             >
               + Catat Batch
             </Link>
@@ -175,33 +164,22 @@ export default function ExecutiveDashboardPage() {
           {role === "recycler_processor" && (
             <Link
               href="/dpp"
-              className="inline-flex min-h-[44px] items-center rounded-lg bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
             >
               + Terbitkan DPP
             </Link>
           )}
 
           {role === "environmental_auditor" && (
-            <>
-              <a
-                href={`${API_BASE_URL}/api/compliance/export/pdf`}
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
-              >
-                Unduh PDF Pertek
-              </a>
-              <Link
-                href="/lab-testing"
-                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
-              >
-                Uji Lab TKT 3-4
-              </Link>
-            </>
+            <a
+              href={`${API_BASE_URL}/api/compliance/export/pdf`}
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
+            >
+              Unduh PDF Pertek
+            </a>
           )}
         </div>
       </div>
-
-      {/* Live 3-POV Connection Bar */}
-      <ThreePovStrip flow={summary.ecosystem_flow} />
 
       {role === "waste_generator" && (
         <GeneratorDashboardView summary={summary} batches={scopedBatches} />

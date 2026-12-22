@@ -11,7 +11,6 @@ import {
   apiRequest,
 } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
-import { WorkflowBridgeBar } from "@/components/ThreePovStrip";
 import {
   EmptyState,
   ErrorState,
@@ -293,25 +292,17 @@ export default function BatchesAndIoTPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-            Catat Batch Limbah & Timbangan IoT
-          </h1>
-          <p className="mt-0.5 text-xs font-medium text-slate-600">
-            Tahap awal POV 1 dengan penyaringan otomatis limbah B3 (PP No. 22/2021)
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+          Catat Batch &amp; Timbangan IoT
+        </h1>
+        <Link
+          href="/matching"
+          className="inline-flex min-h-[44px] items-center rounded-full bg-[#F59E0B] px-4 py-2 text-xs font-extrabold text-[#0F172A] hover:bg-[#D97706]"
+        >
+          Lanjut ke Matching AI
+        </Link>
       </div>
-
-      <WorkflowBridgeBar
-        currentStep="Tahap 1 (POV 1 · Penghasil Limbah)"
-        description="Batch non-B3 yang tercatat langsung tersedia di POV 2 (AI Matcher & Pengolah) dan dicatat di Neraca Auditor."
-        prevHref="/"
-        prevLabel="Alur 3 POV"
-        nextHref="/matching"
-        nextLabel="Lanjut: Cari Mitra AI (POV 2)"
-      />
 
       {/* Simplified Tabbed Intake + Telemetry Side Panel */}
       <section className="card-surface overflow-hidden">

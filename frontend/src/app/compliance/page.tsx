@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Download, FileSpreadsheet } from "lucide-react";
 import { API_BASE_URL, ComplianceSummary, apiRequest } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
-import { WorkflowBridgeBar } from "@/components/ThreePovStrip";
 import { ErrorState, LoadingState } from "@/components/StateViews";
 import { formatKg, formatNumber, formatPct } from "@/lib/format";
 
@@ -78,42 +77,28 @@ export default function ComplianceAndPertekPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-0.5">
-        <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-            Laporan Neraca & ESG (Pertek)
-          </h1>
-          <p className="mt-0.5 text-xs font-medium text-slate-600">
-            Audit hukum kekekalan massa, kepatuhan B3 & pengurangan emisi GRK (POV 3)
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+          Neraca Massa &amp; ESG (Pertek)
+        </h1>
 
         <div className="flex flex-wrap items-center gap-2">
           <a
             href={`${API_BASE_URL}/api/compliance/export/pdf`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Unduh PDF Pertek
           </a>
           <a
             href={`${API_BASE_URL}/api/compliance/export/csv`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
           >
             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
             Unduh CSV
           </a>
         </div>
       </div>
-
-      <WorkflowBridgeBar
-        currentStep="Tahap 3 (POV 3 · Auditor Lingkungan & ESG)"
-        description="Menggabungkan seluruh pencatatan POV 1 dan alokasi DPP POV 2 menjadi bukti kepatuhan Pertek & ESG."
-        prevHref="/dpp"
-        prevLabel="Cek Paspor DPP (POV 2)"
-        nextHref="/lab-testing"
-        nextLabel="Lanjut: Uji Lab TKT 3-4"
-      />
 
       {/* Flat Typographic Audit Strip */}
       <section className="card-surface grid grid-cols-1 divide-y divide-[#DCE4EE] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">

@@ -4,13 +4,16 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Building2,
   ClipboardCheck,
+  Factory,
   FileCheck2,
   FlaskConical,
   GitCompareArrows,
   LayoutDashboard,
   Menu,
   Scale,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import { ActiveRole } from "@/lib/api";
@@ -25,27 +28,27 @@ type NavItem = {
 
 const NAV_BY_ROLE: Record<ActiveRole, NavItem[]> = {
   waste_generator: [
-    { href: "/", label: "Alur & Dasbor Pabrik", icon: LayoutDashboard },
-    { href: "/batches", label: "Catat Batch & IoT", icon: Scale },
-    { href: "/matching", label: "Kirim ke Mitra AI", icon: GitCompareArrows },
+    { href: "/", label: "Dasbor", icon: LayoutDashboard },
+    { href: "/batches", label: "Catat Batch", icon: Scale },
+    { href: "/matching", label: "Matching AI", icon: GitCompareArrows },
   ],
   recycler_processor: [
-    { href: "/", label: "Alur & Dasbor Pengolah", icon: LayoutDashboard },
-    { href: "/matching", label: "Seleksi Pasokan AI", icon: GitCompareArrows },
-    { href: "/dpp", label: "Terbitkan Paspor DPP", icon: FileCheck2 },
+    { href: "/", label: "Dasbor", icon: LayoutDashboard },
+    { href: "/matching", label: "Matching AI", icon: GitCompareArrows },
+    { href: "/dpp", label: "Paspor DPP", icon: FileCheck2 },
   ],
   environmental_auditor: [
-    { href: "/", label: "Alur & Dasbor Audit", icon: LayoutDashboard },
-    { href: "/compliance", label: "Neraca & Pertek PDF", icon: ClipboardCheck },
-    { href: "/dpp", label: "Verifikasi DPP", icon: FileCheck2 },
-    { href: "/lab-testing", label: "Uji Lab TKT 3-4", icon: FlaskConical },
+    { href: "/", label: "Dasbor", icon: LayoutDashboard },
+    { href: "/compliance", label: "Neraca ESG", icon: ClipboardCheck },
+    { href: "/dpp", label: "Paspor DPP", icon: FileCheck2 },
+    { href: "/lab-testing", label: "Uji Lab TKT", icon: FlaskConical },
   ],
 };
 
 const ROLE_OPTIONS: Array<{ value: ActiveRole; label: string }> = [
   { value: "waste_generator", label: "1. Penghasil Limbah" },
   { value: "recycler_processor", label: "2. Mitra Pengolah" },
-  { value: "environmental_auditor", label: "3. Auditor ESG/Pertek" },
+  { value: "environmental_auditor", label: "3. Auditor ESG" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -84,7 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="text-[17px] font-extrabold tracking-tight text-[#065F46]">
                 SirkularTrace
               </span>
-              <span className="text-xs font-medium text-slate-600">· Verifikasi Publik DPP</span>
+              <span className="text-xs font-medium text-slate-600">· Verifikasi Publik</span>
             </Link>
             <Link
               href="/dpp"
@@ -100,9 +103,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const navItems = NAV_BY_ROLE[role];
+  const RoleBadgeIcon =
+    role === "waste_generator"
+      ? Factory
+      : role === "recycler_processor"
+      ? Building2
+      : ShieldCheck;
+
+  const roleShortLabel =
+    role === "waste_generator"
+      ? "POV 1 · Penghasil"
+      : role === "recycler_processor"
+      ? "POV 2 · Pengolah"
+      : "POV 3 · Auditor";
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] p-3 lg:p-4 text-slate-900">
+    <div className="min-h-screen bg-[var(--bg)] p-2 sm:p-4 lg:p-6 text-slate-900">
       <a
         href="#konten-utama"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#065F46] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
@@ -110,147 +126,107 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         Lewati ke konten utama
       </a>
 
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-3.5 lg:flex-row">
-        {/* Compact Operational Navigation Rail */}
-        <aside className="card-surface flex w-full shrink-0 flex-col justify-between self-start p-3.5 lg:sticky lg:top-4 lg:w-[218px]">
-          <div>
-            <div className="flex items-center justify-between gap-2 px-1 py-1">
-              <Link href="/" className="flex items-center gap-2.5">
-                <svg
-                  viewBox="0 0 40 40"
-                  className="h-8 w-8 shrink-0"
-                  role="img"
-                  aria-label="SirkularTrace"
-                >
-                  <rect x="2" y="2" width="36" height="36" rx="8" fill="#ECFDF5" />
-                  <path
-                    d="M20 9a11 11 0 1 1-9.6 5.6"
-                    fill="none"
-                    stroke="#065F46"
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M14 14l-4.5 1.2L10.8 19.5"
-                    fill="none"
-                    stroke="#065F46"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <circle cx="20" cy="20" r="3.4" fill="#D97706" />
-                </svg>
-                <div>
-                  <div className="text-[17px] leading-none font-extrabold tracking-tight text-[#065F46]">
-                    SirkularTrace
-                  </div>
-                  <div className="mt-1 text-[11px] font-semibold text-slate-600">
-                    {role === "waste_generator"
-                      ? "POV 1 · Penghasil"
-                      : role === "recycler_processor"
-                        ? "POV 2 · Pengolah"
-                        : "POV 3 · Auditor"}
-                  </div>
+      <div className="mx-auto flex max-w-[1380px] flex-col overflow-hidden rounded-2xl bg-[var(--canvas)] shadow-[0_12px_36px_rgba(15,23,42,0.08)] lg:min-h-[calc(100vh-3rem)] lg:flex-row">
+        {/* Clean Deep-Slate Sidebar matching reference hierarchy */}
+        <aside className="flex w-full shrink-0 flex-col bg-[#0F172A] px-4 py-5 text-white lg:w-[236px] lg:py-7">
+          <div className="flex items-center justify-between lg:flex-col lg:items-center lg:text-center">
+            <Link href="/" className="flex items-center gap-3 lg:flex-col lg:gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#34D399]/40 bg-[#1E293B] shadow-inner lg:h-16 lg:w-16">
+                <RoleBadgeIcon className="h-5 w-5 text-[#34D399] lg:h-7 lg:w-7" aria-hidden="true" />
+              </div>
+              <div>
+                <div className="text-[17px] font-extrabold tracking-tight text-white">
+                  SirkularTrace
                 </div>
-              </Link>
+                <div className="mt-0.5 text-[11.5px] font-semibold text-[#34D399]">
+                  {roleShortLabel}
+                </div>
+              </div>
+            </Link>
 
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                aria-expanded={mobileMenuOpen}
-                aria-controls="menu-navigasi-utama"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#7B8CA3] bg-white px-3 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50 lg:hidden"
-              >
-                {mobileMenuOpen ? (
-                  <X className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Menu className="h-4 w-4" aria-hidden="true" />
-                )}
-                <span>Menu</span>
-              </button>
-            </div>
-
-            <nav
-              id="menu-navigasi-utama"
-              aria-label="Menu Utama"
-              className={`mt-4 grid-cols-1 gap-1 sm:grid-cols-2 lg:grid lg:grid-cols-1 ${mobileMenuOpen ? "grid" : "hidden"
-                }`}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="menu-navigasi-utama"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700 lg:hidden"
             >
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-[44px] items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors ${active
-                        ? "bg-[#ECFDF5] font-bold text-[#065F46] border border-[#065F46]/25"
-                        : "font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 border border-transparent"
-                      }`}
-                  >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${active ? "text-[#065F46]" : "text-slate-600"
-                        }`}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>Menu</span>
+            </button>
           </div>
 
-          <div className="mt-5 hidden border-t border-[#DCE4EE] pt-3 lg:block">
-            <p className="text-[11px] font-semibold text-slate-600">Urutan Alur Sirkular</p>
-            <ol className="mt-1.5 space-y-1 text-[11px] text-slate-700">
-              <li className={role === "waste_generator" ? "font-bold text-[#065F46]" : ""}>
-                1. Catat Batch (Penghasil)
-              </li>
-              <li className={role === "recycler_processor" ? "font-bold text-[#065F46]" : ""}>
-                2. Olah & Terbit DPP (Pengolah)
-              </li>
-              <li className={role === "environmental_auditor" ? "font-bold text-[#065F46]" : ""}>
-                3. Audit & Pertek (Auditor)
-              </li>
-            </ol>
-          </div>
-        </aside>
-
-        {/* Main Workspace */}
-        <div className="flex min-w-0 flex-1 flex-col gap-3.5">
-          <header className="card-surface flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <SimulationBadge />
-              <span className="hidden h-4 w-px bg-slate-300 sm:inline-block" />
-              <span className="text-xs font-medium text-slate-600">
-                Klaster Surabaya · Gresik · Sidoarjo
-              </span>
-              <span className="hidden h-4 w-px bg-slate-300 sm:inline-block" />
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${syncStatus === "live"
-                    ? "border-[#065F46]/30 bg-[#ECFDF5] text-[#065F46]"
-                    : syncStatus === "polling"
-                      ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
-                      : "border-slate-300 bg-slate-100 text-slate-700"
+          <nav
+            id="menu-navigasi-utama"
+            aria-label="Menu Utama"
+            className={`mt-5 grid-cols-1 gap-1.5 sm:grid-cols-2 lg:mt-8 lg:grid lg:grid-cols-1 ${
+              mobileMenuOpen ? "grid" : "hidden"
+            }`}
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active =
+                item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition-colors ${
+                    active
+                      ? "bg-[#065F46] font-bold text-white"
+                      : "font-medium text-slate-300 hover:bg-white/10 hover:text-white"
                   }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      active ? "text-white" : "text-slate-300"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="mt-auto hidden pt-6 lg:block">
+            <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-center">
+              <span
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200"
                 title="Status koneksi sinkronisasi data antar-POV"
               >
                 <span
-                  className={`h-2 w-2 rounded-full ${syncStatus === "live"
-                      ? "bg-[#065F46]"
+                  className={`h-2 w-2 rounded-full ${
+                    syncStatus === "live"
+                      ? "bg-[#34D399]"
                       : syncStatus === "polling"
-                        ? "bg-[#D97706]"
-                        : "bg-slate-500"
-                    }`}
+                      ? "bg-[#F59E0B]"
+                      : "bg-slate-400"
+                  }`}
                   aria-hidden="true"
                 />
                 {syncStatus === "live"
                   ? "Sinkron Langsung"
                   : syncStatus === "polling"
-                    ? "Sinkron Berkala"
-                    : "Menghubungkan"}
+                  ? "Sinkron Berkala"
+                  : "Menghubungkan"}
+              </span>
+            </div>
+          </div>
+        </aside>
+
+        {/* Clean Main Canvas */}
+        <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-5 lg:p-6">
+          <header className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <SimulationBadge />
+              <span className="text-xs font-medium text-slate-600 lg:hidden">
+                · {syncStatus === "live" ? "Live" : syncStatus === "polling" ? "Berkala" : "..."}
               </span>
             </div>
 
@@ -265,7 +241,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 id="pemilih-peran-demo"
                 value={role}
                 onChange={(e) => setRole(e.target.value as ActiveRole)}
-                className="min-h-[44px] rounded-lg border border-[#7B8CA3] bg-white px-3 py-1.5 text-xs font-bold text-[#065F46] hover:border-[#065F46]"
+                className="min-h-[44px] rounded-xl border border-[#7B8CA3] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#065F46]"
               >
                 {ROLE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -280,10 +256,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div
               role="status"
               aria-live="polite"
-              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs ${Boolean(lastEvent.payload?.is_b3_flagged)
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2 text-xs ${
+                Boolean(lastEvent.payload?.is_b3_flagged)
                   ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
                   : "border-[#065F46]/30 bg-[#ECFDF5] text-[#065F46]"
-                }`}
+              }`}
             >
               <div className="min-w-0 flex-1">
                 <span className="font-extrabold">{lastEvent.title}</span>
@@ -293,7 +270,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
               <div className="flex items-center gap-2">
                 {lastEvent.event_type === "batch_created" &&
-                  typeof lastEvent.payload?.batch_id === "number" ? (
+                typeof lastEvent.payload?.batch_id === "number" ? (
                   <Link
                     href={
                       Boolean(lastEvent.payload?.is_b3_flagged) || role === "environmental_auditor"
@@ -304,7 +281,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   >
                     {Boolean(lastEvent.payload?.is_b3_flagged) || role === "environmental_auditor"
                       ? "Buka Audit"
-                      : "Proses di AI Match"}
+                      : "Proses AI"}
                   </Link>
                 ) : lastEvent.event_type === "match_locked" &&
                   typeof lastEvent.payload?.batch_id === "number" ? (

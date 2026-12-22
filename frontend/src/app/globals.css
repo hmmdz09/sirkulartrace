@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --bg: #f4f7fa;
+  --bg: #e9eff5;
+  --canvas: #f3f6fa;
+  --sidebar: #0f253c;
   --surface: #ffffff;
   --surface-inset: #f8fafc;
   --line: #dce4ee;
@@ -14,6 +16,7 @@
   --brand: #065f46;
   --brand-hover: #064e3b;
   --brand-tint: #ecfdf5;
+  --amber: #f59e0b;
 }
 
 @layer base {
@@ -59,11 +62,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Flat industrial ledger surface without decorative floating shadows (R-12) */
 .card-surface {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
 .control-border {
@@ -89,7 +92,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {

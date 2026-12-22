@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { GitCompareArrows, Lock, MapPin, ShieldAlert } from "lucide-react";
 import { SymbiosisMatch, WasteBatch, apiRequest } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
-import { WorkflowBridgeBar } from "@/components/ThreePovStrip";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StateViews";
 import {
   formatIdr,
@@ -146,32 +145,26 @@ function MatchingWorkbench() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-            Pencocokan AI & Kontrak Mitra Pengolah
-          </h1>
-          <p className="mt-0.5 text-xs font-medium text-slate-600">
-            Menjodohkan batch POV 1 ke mitra POV 2 berdasar kelayakan RandomForest, jarak Haversine & margin bersih
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+          Pencocokan AI &amp; Kontrak Mitra
+        </h1>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {blockedB3Count > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#D97706] bg-[#FEF3C7] px-3 py-1 text-[11px] font-bold text-[#92400E]">
+              <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+              {blockedB3Count} B3 disaring
+            </span>
+          )}
+          <Link
+            href={activeBatch ? `/dpp?batch_id=${activeBatch.id}` : "/dpp"}
+            className="inline-flex min-h-[44px] items-center rounded-full bg-[#F59E0B] px-4 py-2 text-xs font-extrabold text-[#0F172A] hover:bg-[#D97706]"
+          >
+            Terbitkan DPP
+          </Link>
         </div>
-
-        {blockedB3Count > 0 && (
-          <span className="inline-flex items-center gap-1 rounded border border-[#D97706] bg-[#FEF3C7] px-2.5 py-1 text-[11px] font-bold text-[#92400E]">
-            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-            {blockedB3Count} batch B3 disaring
-          </span>
-        )}
       </div>
-
-      <WorkflowBridgeBar
-        currentStep="Penghubung POV 1 -> POV 2"
-        description="Mengunci kontrak memindahkan tanggung jawab batch dari Pabrik Penghasil ke Mitra Pengolah agar siap diterbitkan DPP."
-        prevHref="/batches"
-        prevLabel="Kembali ke Batch (POV 1)"
-        nextHref={activeBatch ? `/dpp?batch_id=${activeBatch.id}` : "/dpp"}
-        nextLabel="Lanjut Terbitkan DPP (POV 2)"
-      />
 
       {error && (
         <ErrorState

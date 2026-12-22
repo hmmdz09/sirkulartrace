@@ -12,7 +12,6 @@ import {
   apiRequest,
 } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
-import { WorkflowBridgeBar } from "@/components/ThreePovStrip";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StateViews";
 import { formatDateTimeId, formatKg, formatNumber, formatPct } from "@/lib/format";
 
@@ -205,25 +204,17 @@ function DppWorkbench() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-            Digital Product Passport (DPP)
-          </h1>
-          <p className="mt-0.5 text-xs font-medium text-slate-600">
-            Alokasi batch terkunci (POV 1 ke POV 2) menjadi paspor produk SHA-256 yang diaudit POV 3
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+          Digital Product Passport (DPP)
+        </h1>
+        <Link
+          href="/compliance"
+          className="inline-flex min-h-[44px] items-center rounded-full bg-[#F59E0B] px-4 py-2 text-xs font-extrabold text-[#0F172A] hover:bg-[#D97706]"
+        >
+          Audit Neraca ESG
+        </Link>
       </div>
-
-      <WorkflowBridgeBar
-        currentStep="Tahap 2 -> Tahap 3 (POV 2 Pengolah -> POV 3 Auditor & Pembeli)"
-        description="Hukum kekekalan massa memastikan total alokasi tidak melebihi stok bersih batch sumber."
-        prevHref="/matching"
-        prevLabel="Kembali ke Kontrak AI"
-        nextHref="/compliance"
-        nextLabel="Cek Audit Neraca (POV 3)"
-      />
 
       {/* DPP Issuance Form */}
       <section className="card-surface p-4 sm:p-5">

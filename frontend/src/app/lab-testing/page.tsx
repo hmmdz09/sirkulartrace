@@ -14,7 +14,6 @@ import {
 import { Download, FileText, Play } from "lucide-react";
 import { API_BASE_URL, LabRun, apiRequest } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
-import { WorkflowBridgeBar } from "@/components/ThreePovStrip";
 import { ErrorState, LoadingState } from "@/components/StateViews";
 import { formatNumber, formatPct } from "@/lib/format";
 
@@ -87,22 +86,17 @@ export default function LabTestingPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-0.5">
-        <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-            Konsol Uji Lab TKT 3-4
-          </h1>
-          <p className="mt-0.5 text-xs font-medium text-slate-600">
-            4 benchmark runtime untuk memverifikasi akurasi AI, presisi CO2e, latensi IoT & konkurensi
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+          Konsol Uji Lab TKT 3-4
+        </h1>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={activeRunner !== null}
             onClick={() => runSuite("/api/lab/run-all", "all")}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B] disabled:opacity-60"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             {activeRunner === "all" ? "Menjalankan..." : "Jalankan Semua Uji"}
@@ -110,7 +104,7 @@ export default function LabTestingPage() {
 
           <a
             href={`${API_BASE_URL}/api/lab/export/pdf`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             PDF
@@ -118,22 +112,13 @@ export default function LabTestingPage() {
 
           <a
             href={`${API_BASE_URL}/api/lab/export/markdown`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
             Markdown
           </a>
         </div>
       </div>
-
-      <WorkflowBridgeBar
-        currentStep="Verifikasi Ilmiah (POV 3 · Auditor & Proposal)"
-        description="Memvalidasi mesin AI POV 2 (Uji 1), rumus karbon & massa POV 3 (Uji 2), dan ketahanan ingest POV 1 (Uji 3-4)."
-        prevHref="/compliance"
-        prevLabel="Kembali ke Neraca & Pertek"
-        nextHref="/"
-        nextLabel="Kembali ke Dasbor 3 POV"
-      />
 
       {error && <ErrorState title="Kendala Uji Lab" detail={error} onRetry={loadRuns} />}
 
