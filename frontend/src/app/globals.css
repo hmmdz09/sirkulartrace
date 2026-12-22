@@ -5,10 +5,10 @@
 :root {
   --bg: #e9eff5;
   --canvas: #f3f6fa;
-  --sidebar: #0f253c;
+  --sidebar: #0f172a;
   --surface: #ffffff;
   --surface-inset: #f8fafc;
-  --line: #dce4ee;
+  --line: #e2e8f0;
   --control-border: #7b8ca3;
   --text: #0f172a;
   --text-secondary: #334155;
@@ -23,6 +23,7 @@
   html {
     color: var(--text);
     background-color: var(--bg);
+    font-family: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -54,7 +55,8 @@
   }
 }
 
-.num {
+.num,
+.font-mono {
   font-variant-numeric: tabular-nums;
 }
 
@@ -64,9 +66,15 @@
 
 .card-surface {
   background: var(--surface);
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: box-shadow 220ms ease, transform 220ms ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
 }
 
 .control-border {

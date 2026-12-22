@@ -59,7 +59,7 @@ function KpiGrid({ items }: { items: KpiCardItem[] }) {
           return (
             <div
               key={item.label}
-              className="flex flex-col justify-between rounded-xl bg-[#0F172A] p-5 text-white shadow-[0_6px_20px_rgba(15,23,42,0.14)]"
+              className="gsap-kpi card-hover flex flex-col justify-between rounded-xl bg-[#0F172A] p-5 text-white shadow-[0_6px_20px_rgba(15,23,42,0.14)]"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-300">{item.label}</span>
@@ -82,7 +82,7 @@ function KpiGrid({ items }: { items: KpiCardItem[] }) {
             : "text-[#0F172A]";
 
         return (
-          <div key={item.label} className="card-surface flex flex-col justify-between p-5">
+          <div key={item.label} className="gsap-kpi card-surface card-hover flex flex-col justify-between p-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-600">{item.label}</span>
               <Icon className={`h-5 w-5 shrink-0 ${iconColor}`} aria-hidden="true" />
@@ -144,7 +144,7 @@ function RightRingSummaryCard({
   ];
 
   return (
-    <aside className="card-surface flex h-full flex-col justify-between p-5 lg:col-span-4">
+    <aside className="gsap-panel card-surface flex h-full flex-col justify-between p-5 lg:col-span-4">
       <div>
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-extrabold text-slate-900">{ringTitle}</h2>
@@ -232,7 +232,7 @@ function CleanBottomSplitCard({
   const recentRows = chainLedger.slice(0, 4);
 
   return (
-    <div className="card-surface grid grid-cols-1 gap-5 p-5 md:grid-cols-12">
+    <div className="gsap-panel card-surface grid grid-cols-1 gap-5 p-5 md:grid-cols-12">
       {/* Left: Smooth Dual-Wave Area Chart matching clean reference aesthetic */}
       <div className="md:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -345,7 +345,7 @@ function CleanChainLedgerSection({ items }: { items: DashboardSummary["chain_led
   const rows = items.slice(0, 6);
 
   return (
-    <section className="card-surface p-5">
+    <section className="gsap-panel card-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
         <h2 className="text-sm font-extrabold text-slate-900">Rantai Ketertelusuran 3 POV</h2>
         <Link href="/compliance" className="text-xs font-bold text-[#065F46] hover:underline">
@@ -370,7 +370,7 @@ function CleanChainLedgerSection({ items }: { items: DashboardSummary["chain_led
             </thead>
             <tbody className="divide-y divide-slate-100">
               {rows.map((row) => (
-                <tr key={row.batch_id} className="hover:bg-slate-50/70">
+                <tr key={row.batch_id} className="gsap-row hover:bg-slate-50/70">
                   <td className="py-3 pr-4 font-mono font-bold text-slate-900 whitespace-nowrap">
                     {row.batch_code}{" "}
                     <span className="font-sans font-semibold text-slate-600">
@@ -486,7 +486,7 @@ export function GeneratorDashboardView({
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-8">
-          <div className="card-surface p-5">
+          <div className="card-surface gsap-panel p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-4">
                 <h2 className="text-sm font-extrabold text-slate-900">Alokasi Material</h2>
@@ -612,7 +612,7 @@ export function ProcessorDashboardView({
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-8">
-          <div className="card-surface p-5">
+          <div className="card-surface gsap-panel p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-4">
                 <h2 className="text-sm font-extrabold text-slate-900">Kapasitas vs Pasokan (Ton)</h2>
@@ -731,7 +731,7 @@ export function AuditorDashboardView({
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-8">
-          <div className="card-surface p-5">
+          <div className="card-surface gsap-panel p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-4">
                 <h2 className="text-sm font-extrabold text-slate-900">Neraca Massa Material</h2>

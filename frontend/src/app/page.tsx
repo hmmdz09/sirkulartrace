@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   API_BASE_URL,
@@ -11,6 +11,7 @@ import {
   apiRequest,
 } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
+import { useGsapStagger } from "@/components/GsapMotion";
 import { ErrorState, LoadingState } from "@/components/StateViews";
 import {
   AuditorDashboardView,
@@ -26,6 +27,7 @@ export default function ExecutiveDashboardPage() {
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   const fetchDashboard = useCallback(
     async (silent: boolean) => {
@@ -73,6 +75,8 @@ export default function ExecutiveDashboardPage() {
     }
   }, [dataVersion, fetchDashboard]);
 
+  useGsapStagger(stageRef, loading ? "loading" : `${role}-${selectedOrgId ?? "all"}`);
+
   if (loading) {
     return <LoadingState message="Memuat Dasbor SirkularTrace..." />;
   }
@@ -118,7 +122,7 @@ export default function ExecutiveDashboardPage() {
         : "Dasbor Auditor ESG";
 
   return (
-    <div className="space-y-4">
+    <div ref={stageRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
           {pageHeading}

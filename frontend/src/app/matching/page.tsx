@@ -1,11 +1,12 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { GitCompareArrows, Lock, MapPin, ShieldAlert } from "lucide-react";
 import { SymbiosisMatch, WasteBatch, apiRequest } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
+import { useGsapStagger } from "@/components/GsapMotion";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StateViews";
 import {
   formatIdr,
@@ -32,6 +33,9 @@ function MatchingWorkbench() {
     text: string;
     lockedBatchId?: number;
   } | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  useGsapStagger(stageRef, loadingBatches ? "loading" : `match-${selectedBatchId}`);
 
   const fetchBatches = useCallback(
     async (silent: boolean) => {
@@ -144,7 +148,7 @@ function MatchingWorkbench() {
   const activeBatch = eligibleBatches.find((b) => b.id === selectedBatchId) || null;
 
   return (
-    <div className="space-y-4">
+    <div ref={stageRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
           Pencocokan AI &amp; Kontrak Mitra
@@ -175,7 +179,7 @@ function MatchingWorkbench() {
       )}
 
       {/* Compact Batch Selection */}
-      <section className="card-surface p-4 sm:p-5">
+      <section className="gsap-panel card-surface p-4 sm:p-5">
         <div className="grid grid-cols-1 items-end gap-3 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <label htmlFor="pilih-batch-simbiosis" className="block text-xs font-semibold text-slate-700">

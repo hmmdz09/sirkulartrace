@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download, QrCode, ShieldCheck, X } from "lucide-react";
@@ -12,6 +12,7 @@ import {
   apiRequest,
 } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
+import { useGsapStagger } from "@/components/GsapMotion";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StateViews";
 import { formatDateTimeId, formatKg, formatNumber, formatPct } from "@/lib/format";
 
@@ -39,6 +40,9 @@ function DppWorkbench() {
   } | null>(null);
 
   const [activeQrDpp, setActiveQrDpp] = useState<DigitalProductPassport | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  useGsapStagger(stageRef, loading ? "loading" : `dpp-${dpps.length}`);
 
   const fetchDppWorkspace = useCallback(
     async (silent: boolean) => {
@@ -203,7 +207,7 @@ function DppWorkbench() {
     typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
 
   return (
-    <div className="space-y-4">
+    <div ref={stageRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
           Digital Product Passport (DPP)
@@ -217,7 +221,7 @@ function DppWorkbench() {
       </div>
 
       {/* DPP Issuance Form */}
-      <section className="card-surface p-4 sm:p-5">
+      <section className="gsap-panel card-surface p-4 sm:p-5">
         <form onSubmit={handleIssueDpp} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -343,8 +347,8 @@ function DppWorkbench() {
                               }))
                             }
                             className={`num min-h-[44px] w-28 rounded-lg border px-2.5 py-2 text-right text-xs font-semibold ${isOver
-                                ? "border-[#B91C1C] bg-[#FEF2F2] text-[#991B1B]"
-                                : "border-[#7B8CA3] bg-white text-slate-900"
+                              ? "border-[#B91C1C] bg-[#FEF2F2] text-[#991B1B]"
+                              : "border-[#7B8CA3] bg-white text-slate-900"
                               }`}
                           />
                         </td>
@@ -378,8 +382,8 @@ function DppWorkbench() {
             <div
               role="status"
               className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-xs font-bold ${formMsg.type === "err"
-                  ? "border-[#B91C1C] bg-[#FEF2F2] text-[#991B1B]"
-                  : "border-[#065F46] bg-[#ECFDF5] text-[#065F46]"
+                ? "border-[#B91C1C] bg-[#FEF2F2] text-[#991B1B]"
+                : "border-[#065F46] bg-[#ECFDF5] text-[#065F46]"
                 }`}
             >
               <span>{formMsg.text}</span>

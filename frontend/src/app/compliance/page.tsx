@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { Download, FileSpreadsheet } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { CheckCircle2, Download, FileSpreadsheet, Leaf, Package, ShieldAlert } from "lucide-react";
 import { API_BASE_URL, ComplianceSummary, apiRequest } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
+import { useGsapStagger } from "@/components/GsapMotion";
 import { ErrorState, LoadingState } from "@/components/StateViews";
 import { formatKg, formatNumber, formatPct } from "@/lib/format";
 
@@ -13,6 +14,7 @@ export default function ComplianceAndPertekPage() {
   const [tab, setTab] = useState<"ledger" | "factors">("ledger");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   const fetchCompliance = useCallback(async (silent: boolean) => {
     if (!silent) {
@@ -42,6 +44,8 @@ export default function ComplianceAndPertekPage() {
       void fetchCompliance(true);
     }
   }, [dataVersion, fetchCompliance]);
+
+  useGsapStagger(stageRef, loading ? "loading" : `compliance-${tab}`);
 
   if (loading) {
     return <LoadingState message="Memuat Laporan Neraca & ESG..." />;
@@ -76,7 +80,7 @@ export default function ComplianceAndPertekPage() {
   const maxBatchCo2 = Math.max(1, ...topCo2Batches.map((b) => b.potential_co2e_avoided_kg));
 
   return (
-    <div className="space-y-4">
+    <div ref={stageRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
           Neraca Massa &amp; ESG (Pertek)
@@ -85,14 +89,14 @@ export default function ComplianceAndPertekPage() {
         <div className="flex flex-wrap items-center gap-2">
           <a
             href={`${API_BASE_URL}/api/compliance/export/pdf`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Unduh PDF Pertek
           </a>
           <a
             href={`${API_BASE_URL}/api/compliance/export/csv`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
           >
             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
             Unduh CSV
@@ -100,52 +104,54 @@ export default function ComplianceAndPertekPage() {
         </div>
       </div>
 
-      {/* Flat Typographic Audit Strip */}
-      <section className="card-surface grid grid-cols-1 divide-y divide-[#DCE4EE] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-        <div className="px-4 py-3.5 sm:px-5">
-          <p className="text-xs font-semibold text-slate-600">Input Limbah Non-B3</p>
-          <p className="num mt-1 text-2xl font-extrabold text-slate-900">
-            {formatKg(totals.non_b3_input_weight_kg, 0)}
-          </p>
-          <p className="mt-1 text-[11.5px] font-medium text-slate-600">
-            {totals.non_b3_batches} batch non-B3 tercatat
-          </p>
-        </div>
-
-        <div className="px-4 py-3.5 sm:px-5">
-          <p className="text-xs font-semibold text-slate-600">Teralokasi ke DPP</p>
-          <p className="num mt-1 text-2xl font-extrabold text-[#065F46]">
-            {formatKg(totals.allocated_to_dpp_kg, 0)}
-          </p>
-          <p className="mt-1 text-[11.5px] font-semibold text-[#065F46]">
-            {totals.mass_conservation_valid ? "Kekekalan massa valid" : "Perlu tinjauan ulang"}
-          </p>
-        </div>
-
-        <div className="px-4 py-3.5 sm:px-5">
-          <p className="text-xs font-semibold text-slate-600">CO2e Terverifikasi DPP</p>
-          <p className="num mt-1 text-2xl font-extrabold text-[#065F46]">
+      {/* Unified 4-Card Dashboard KPI Row */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="gsap-kpi card-hover flex flex-col justify-between rounded-xl bg-[#0F172A] p-5 text-white shadow-[0_6px_20px_rgba(15,23,42,0.14)]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-300">CO2e Terverifikasi</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-[#34D399]">
+              <Leaf className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="num mt-4 text-2xl font-extrabold tracking-tight text-white">
             {formatNumber(totals.verified_dpp_co2e_avoided_kg, 1)} kg
           </p>
-          <p className="mt-1 text-[11.5px] font-medium text-slate-600">
-            Potensi total: {formatNumber(totals.potential_co2e_avoided_kg, 0)} kg CO2e
+        </div>
+
+        <div className="gsap-kpi card-surface card-hover flex flex-col justify-between p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-600">Input Non-B3</span>
+            <Package className="h-5 w-5 text-[#0F172A]" aria-hidden="true" />
+          </div>
+          <p className="num mt-4 text-2xl font-extrabold tracking-tight text-[#0F172A]">
+            {formatKg(totals.non_b3_input_weight_kg, 0)}
           </p>
         </div>
 
-        <div className="px-4 py-3.5 sm:px-5">
-          <p className="text-xs font-semibold text-slate-600">Isolasi Guardrail B3</p>
-          <p className="num mt-1 text-2xl font-extrabold text-[#92400E]">
-            {formatKg(totals.b3_flagged_weight_kg, 0)}
+        <div className="gsap-kpi card-surface card-hover flex flex-col justify-between p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-600">Teralokasi DPP</span>
+            <CheckCircle2 className="h-5 w-5 text-[#065F46]" aria-hidden="true" />
+          </div>
+          <p className="num mt-4 text-2xl font-extrabold tracking-tight text-[#065F46]">
+            {formatKg(totals.allocated_to_dpp_kg, 0)}
           </p>
-          <p className="mt-1 text-[11.5px] font-semibold text-[#92400E]">
-            {totals.b3_flagged_batches} batch wajib jalur berizin
+        </div>
+
+        <div className="gsap-kpi card-surface card-hover flex flex-col justify-between p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-600">Isolasi B3</span>
+            <ShieldAlert className="h-5 w-5 text-[#D97706]" aria-hidden="true" />
+          </div>
+          <p className="num mt-4 text-2xl font-extrabold tracking-tight text-[#92400E]">
+            {formatKg(totals.b3_flagged_weight_kg, 0)}
           </p>
         </div>
       </section>
 
       {/* Mass Balance Composition & Top CO2e Bars */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="card-surface p-4 sm:p-5 lg:col-span-5">
+        <div className="gsap-panel card-surface p-5 lg:col-span-5">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#DCE4EE]">
             <h2 className="text-sm font-extrabold text-slate-900">
               Komposisi Neraca Massa ({formatKg(totalMassAll, 0)})
@@ -237,8 +243,8 @@ export default function ComplianceAndPertekPage() {
               aria-selected={tab === "ledger"}
               onClick={() => setTab("ledger")}
               className={`min-h-[44px] border-b-2 px-3 py-2.5 text-xs transition-colors ${tab === "ledger"
-                  ? "border-[#065F46] font-bold text-[#065F46]"
-                  : "border-transparent font-semibold text-slate-600 hover:text-slate-900"
+                ? "border-[#065F46] font-bold text-[#065F46]"
+                : "border-transparent font-semibold text-slate-600 hover:text-slate-900"
                 }`}
             >
               Neraca per Batch ({data.batch_ledger.length})
@@ -249,8 +255,8 @@ export default function ComplianceAndPertekPage() {
               aria-selected={tab === "factors"}
               onClick={() => setTab("factors")}
               className={`min-h-[44px] border-b-2 px-3 py-2.5 text-xs transition-colors ${tab === "factors"
-                  ? "border-[#065F46] font-bold text-[#065F46]"
-                  : "border-transparent font-semibold text-slate-600 hover:text-slate-900"
+                ? "border-[#065F46] font-bold text-[#065F46]"
+                : "border-transparent font-semibold text-slate-600 hover:text-slate-900"
                 }`}
             >
               Faktor Emisi IPCC · EPA · KLHK

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Download, QrCode, Radio, X } from "lucide-react";
 import {
@@ -11,6 +11,7 @@ import {
   apiRequest,
 } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
+import { useGsapStagger } from "@/components/GsapMotion";
 import {
   EmptyState,
   ErrorState,
@@ -81,6 +82,9 @@ export default function BatchesAndIoTPage() {
   } | null>(null);
 
   const [activeQrBatch, setActiveQrBatch] = useState<WasteBatch | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  useGsapStagger(stageRef, loading ? "loading" : `batches-${intakeTab}`);
 
   const fetchData = useCallback(
     async (silent: boolean) => {
@@ -291,7 +295,7 @@ export default function BatchesAndIoTPage() {
       : batches;
 
   return (
-    <div className="space-y-4">
+    <div ref={stageRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
           Catat Batch &amp; Timbangan IoT
@@ -305,7 +309,7 @@ export default function BatchesAndIoTPage() {
       </div>
 
       {/* Simplified Tabbed Intake + Telemetry Side Panel */}
-      <section className="card-surface overflow-hidden">
+      <section className="gsap-panel card-surface overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE4EE] px-4 sm:px-5" role="tablist">
           <div className="flex gap-2">
             <button

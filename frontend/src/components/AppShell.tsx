@@ -74,26 +74,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (isPublicVerifyPage) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] p-4 sm:p-6 text-slate-900">
+      <div className="min-h-screen bg-[var(--bg)] p-3 sm:p-6 text-slate-900">
         <a
           href="#konten-utama"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#065F46] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
         >
           Lewati ke konten utama
         </a>
-        <div className="mx-auto max-w-3xl space-y-4">
-          <header className="card-surface flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="text-[17px] font-extrabold tracking-tight text-[#065F46]">
-                SirkularTrace
+        <div className="mx-auto max-w-xl space-y-4">
+          <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#0F172A] px-5 py-3 text-white shadow-[0_6px_20px_rgba(15,23,42,0.12)]">
+            <Link href="/" className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#34D399]/40 bg-[#1E293B]">
+                <ShieldCheck className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
               </span>
-              <span className="text-xs font-medium text-slate-600">· Verifikasi Publik</span>
+              <div>
+                <span className="block text-sm font-extrabold tracking-tight text-white">
+                  SirkularTrace
+                </span>
+                <span className="block text-[11px] font-medium text-[#34D399]">
+                  Verifikasi Sertifikat Digital
+                </span>
+              </div>
             </Link>
             <Link
-              href="/dpp"
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#7B8CA3] bg-white px-4 py-1.5 text-xs font-bold text-slate-900 hover:bg-slate-50"
+              href="/"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-white/20"
             >
-              Registri DPP
+              Dasbor
             </Link>
           </header>
           <main id="konten-utama">{children}</main>
@@ -107,15 +114,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     role === "waste_generator"
       ? Factory
       : role === "recycler_processor"
-      ? Building2
-      : ShieldCheck;
+        ? Building2
+        : ShieldCheck;
 
   const roleShortLabel =
     role === "waste_generator"
       ? "POV 1 · Penghasil"
       : role === "recycler_processor"
-      ? "POV 2 · Pengolah"
-      : "POV 3 · Auditor";
+        ? "POV 2 · Pengolah"
+        : "POV 3 · Auditor";
 
   return (
     <div className="min-h-screen bg-[var(--bg)] p-2 sm:p-4 lg:p-6 text-slate-900">
@@ -163,9 +170,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <nav
             id="menu-navigasi-utama"
             aria-label="Menu Utama"
-            className={`mt-5 grid-cols-1 gap-1.5 sm:grid-cols-2 lg:mt-8 lg:grid lg:grid-cols-1 ${
-              mobileMenuOpen ? "grid" : "hidden"
-            }`}
+            className={`mt-5 grid-cols-1 gap-1.5 sm:grid-cols-2 lg:mt-8 lg:grid lg:grid-cols-1 ${mobileMenuOpen ? "grid" : "hidden"
+              }`}
           >
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -176,16 +182,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition-colors ${
-                    active
-                      ? "bg-[#065F46] font-bold text-white"
-                      : "font-medium text-slate-300 hover:bg-white/10 hover:text-white"
-                  }`}
+                  className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition-colors ${active
+                    ? "bg-[#065F46] font-bold text-white"
+                    : "font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                    }`}
                 >
                   <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      active ? "text-white" : "text-slate-300"
-                    }`}
+                    className={`h-4 w-4 shrink-0 ${active ? "text-white" : "text-slate-300"
+                      }`}
                     aria-hidden="true"
                   />
                   <span className="truncate">{item.label}</span>
@@ -201,20 +205,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 title="Status koneksi sinkronisasi data antar-POV"
               >
                 <span
-                  className={`h-2 w-2 rounded-full ${
-                    syncStatus === "live"
-                      ? "bg-[#34D399]"
-                      : syncStatus === "polling"
+                  className={`h-2 w-2 rounded-full ${syncStatus === "live"
+                    ? "bg-[#34D399]"
+                    : syncStatus === "polling"
                       ? "bg-[#F59E0B]"
                       : "bg-slate-400"
-                  }`}
+                    }`}
                   aria-hidden="true"
                 />
                 {syncStatus === "live"
                   ? "Sinkron Langsung"
                   : syncStatus === "polling"
-                  ? "Sinkron Berkala"
-                  : "Menghubungkan"}
+                    ? "Sinkron Berkala"
+                    : "Menghubungkan"}
               </span>
             </div>
           </div>
@@ -256,11 +259,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div
               role="status"
               aria-live="polite"
-              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2 text-xs ${
-                Boolean(lastEvent.payload?.is_b3_flagged)
-                  ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
-                  : "border-[#065F46]/30 bg-[#ECFDF5] text-[#065F46]"
-              }`}
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2 text-xs ${Boolean(lastEvent.payload?.is_b3_flagged)
+                ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
+                : "border-[#065F46]/30 bg-[#ECFDF5] text-[#065F46]"
+                }`}
             >
               <div className="min-w-0 flex-1">
                 <span className="font-extrabold">{lastEvent.title}</span>
@@ -270,7 +272,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
               <div className="flex items-center gap-2">
                 {lastEvent.event_type === "batch_created" &&
-                typeof lastEvent.payload?.batch_id === "number" ? (
+                  typeof lastEvent.payload?.batch_id === "number" ? (
                   <Link
                     href={
                       Boolean(lastEvent.payload?.is_b3_flagged) || role === "environmental_auditor"

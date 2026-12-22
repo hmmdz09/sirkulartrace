@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   CartesianGrid,
   Legend,
@@ -14,6 +14,7 @@ import {
 import { Download, FileText, Play } from "lucide-react";
 import { API_BASE_URL, LabRun, apiRequest } from "@/lib/api";
 import { useRole } from "@/components/RoleContext";
+import { useGsapStagger } from "@/components/GsapMotion";
 import { ErrorState, LoadingState } from "@/components/StateViews";
 import { formatNumber, formatPct } from "@/lib/format";
 
@@ -24,6 +25,7 @@ export default function LabTestingPage() {
   const [activeRunner, setActiveRunner] = useState<string | null>(null);
   const [activeDetailTab, setActiveDetailTab] = useState<"ml" | "iot" | "math">("ml");
   const [error, setError] = useState<string | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   const fetchRuns = useCallback(async (silent: boolean) => {
     if (!silent) {
@@ -53,6 +55,8 @@ export default function LabTestingPage() {
       void fetchRuns(true);
     }
   }, [dataVersion, fetchRuns]);
+
+  useGsapStagger(stageRef, loading && runs.length === 0 ? "loading" : `lab-${activeDetailTab}`);
 
   const runSuite = async (endpoint: string, key: string) => {
     setActiveRunner(key);
@@ -85,7 +89,7 @@ export default function LabTestingPage() {
   const loadMetrics = (loadRun?.summary_metrics || null) as Record<string, any> | null;
 
   return (
-    <div className="space-y-4">
+    <div ref={stageRef} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
           Konsol Uji Lab TKT 3-4
@@ -96,7 +100,7 @@ export default function LabTestingPage() {
             type="button"
             disabled={activeRunner !== null}
             onClick={() => runSuite("/api/lab/run-all", "all")}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#F59E0B] px-4 py-2 text-xs font-extrabold text-[#0F172A] hover:bg-[#D97706] disabled:opacity-60"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             {activeRunner === "all" ? "Menjalankan..." : "Jalankan Semua Uji"}
@@ -104,7 +108,7 @@ export default function LabTestingPage() {
 
           <a
             href={`${API_BASE_URL}/api/lab/export/pdf`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#065F46] px-4 py-2 text-xs font-bold text-white hover:bg-[#064E3B]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             PDF
@@ -112,7 +116,7 @@ export default function LabTestingPage() {
 
           <a
             href={`${API_BASE_URL}/api/lab/export/markdown`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#7B8CA3] bg-white px-4 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
             Markdown
@@ -122,50 +126,48 @@ export default function LabTestingPage() {
 
       {error && <ErrorState title="Kendala Uji Lab" detail={error} onRetry={loadRuns} />}
 
-      {/* Flat Divided Benchmark Strip */}
-      <section className="card-surface grid grid-cols-1 divide-y divide-[#DCE4EE] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-        <div className="px-4 py-3.5 sm:px-5">
+      {/* Unified 4-Card Dashboard KPI Grid */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="gsap-kpi card-hover flex flex-col justify-between rounded-xl bg-[#0F172A] p-5 text-white shadow-[0_6px_20px_rgba(15,23,42,0.14)]">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Uji 1 · Hold-Out AI/ML</span>
-            <span className="rounded bg-[#ECFDF5] px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-[#065F46]">
+            <span className="text-xs font-semibold text-slate-300">Uji 1 · Hold-Out AI</span>
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-bold text-[#34D399]">
               {mlRun?.status || "BELUM"}
             </span>
           </div>
-          <p className="num mt-1 text-2xl font-extrabold text-slate-900">
+          <p className="num mt-3 text-2xl font-extrabold text-white">
             {mlMetrics ? formatPct(mlMetrics.accuracy * 100, 2) : "-"}
           </p>
-          <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
-            <span className="text-slate-600">
-              {mlMetrics
-                ? `F1 ${formatNumber(mlMetrics.macro_f1, 3)} · AUC ${formatNumber(mlMetrics.roc_auc_ovr, 3)}`
-                : "180 sampel hold-out"}
+          <div className="mt-2 flex items-center justify-between text-[11px]">
+            <span className="text-slate-300">
+              {mlMetrics ? `F1 ${formatNumber(mlMetrics.macro_f1, 3)}` : "180 sampel"}
             </span>
             <button
               type="button"
               disabled={activeRunner !== null}
               onClick={() => runSuite("/api/lab/run-ml-eval", "ml")}
-              className="min-h-[44px] px-2 font-bold text-[#065F46] hover:underline disabled:opacity-50"
+              className="min-h-[44px] px-2 font-bold text-[#F59E0B] hover:underline disabled:opacity-50"
             >
               {activeRunner === "ml" ? "..." : "Uji Ulang"}
             </button>
           </div>
         </div>
 
-        <div className="px-4 py-3.5 sm:px-5">
+        <div className="gsap-kpi card-surface card-hover flex flex-col justify-between p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-600">Uji 2 · Validasi CO2e</span>
-            <span className="rounded bg-[#ECFDF5] px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-[#065F46]">
+            <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10.5px] font-bold text-[#065F46]">
               {mathRun?.status || "BELUM"}
             </span>
           </div>
-          <p className="num mt-1 text-2xl font-extrabold text-[#065F46]">
+          <p className="num mt-3 text-2xl font-extrabold text-[#065F46]">
             {mathMetrics ? `${Number(mathMetrics.mean_relative_error_pct).toFixed(4)}%` : "-"}
           </p>
-          <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
+          <div className="mt-2 flex items-center justify-between text-[11px]">
             <span className="text-slate-600">
               {mathMetrics
-                ? `${mathMetrics.mass_conservation_passed}/${mathMetrics.total_scenarios} skenario valid`
-                : "20 skenario massa"}
+                ? `${mathMetrics.mass_conservation_passed}/${mathMetrics.total_scenarios} valid`
+                : "20 skenario"}
             </span>
             <button
               type="button"
@@ -178,21 +180,19 @@ export default function LabTestingPage() {
           </div>
         </div>
 
-        <div className="px-4 py-3.5 sm:px-5">
+        <div className="gsap-kpi card-surface card-hover flex flex-col justify-between p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-600">Uji 3 · Kalibrasi IoT</span>
-            <span className="rounded bg-[#ECFDF5] px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-[#065F46]">
+            <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10.5px] font-bold text-[#065F46]">
               {iotRun?.status || "BELUM"}
             </span>
           </div>
-          <p className="num mt-1 text-2xl font-extrabold text-slate-900">
+          <p className="num mt-3 text-2xl font-extrabold text-[#0F172A]">
             {iotMetrics ? `${iotMetrics.mean_ingest_latency_ms} ms` : "-"}
           </p>
-          <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
+          <div className="mt-2 flex items-center justify-between text-[11px]">
             <span className="text-slate-600">
-              {iotMetrics
-                ? `MAE ${iotMetrics.mae_kg} kg · Eror ${iotMetrics.mean_calibration_error_pct}%`
-                : "25 payload HTTP"}
+              {iotMetrics ? `Eror ${iotMetrics.mean_calibration_error_pct}%` : "25 payload"}
             </span>
             <button
               type="button"
@@ -205,21 +205,19 @@ export default function LabTestingPage() {
           </div>
         </div>
 
-        <div className="px-4 py-3.5 sm:px-5">
+        <div className="gsap-kpi card-surface card-hover flex flex-col justify-between p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Uji 4 · Konkurensi 100x</span>
-            <span className="rounded bg-[#ECFDF5] px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-[#065F46]">
+            <span className="text-xs font-semibold text-slate-600">Uji 4 · Konkurensi</span>
+            <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10.5px] font-bold text-[#065F46]">
               {loadRun?.status || "BELUM"}
             </span>
           </div>
-          <p className="num mt-1 text-2xl font-extrabold text-[#065F46]">
+          <p className="num mt-3 text-2xl font-extrabold text-[#065F46]">
             {loadMetrics ? `${loadMetrics.success_rate_pct}%` : "-"}
           </p>
-          <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
+          <div className="mt-2 flex items-center justify-between text-[11px]">
             <span className="text-slate-600">
-              {loadMetrics
-                ? `${loadMetrics.throughput_req_per_sec} req/s · p95 ${loadMetrics.latency_p95_ms} ms`
-                : "100 request asinkron"}
+              {loadMetrics ? `${loadMetrics.throughput_req_per_sec} req/s` : "100 request"}
             </span>
             <button
               type="button"
